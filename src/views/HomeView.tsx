@@ -194,7 +194,7 @@ export function HomeView({
             Browse by Topic
           </h2>
           <p className="text-sm text-[var(--ink-2)] mt-0.5">
-            12 core DevOps, Cloud, Security, Platform, and AI Infrastructure question banks.
+            {TOPICS.length} core DevOps, Cloud, Security, Platform, Multi-Cloud, Messaging, and Behavioral question banks.
           </p>
         </div>
 

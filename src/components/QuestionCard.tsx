@@ -4,6 +4,7 @@ import { Bookmark, Check, ChevronDown, Copy, MessageSquareText } from 'lucide-re
 import { getFollowUpsForQuestion, getTopicBySlug } from '../data/catalog';
 import { splitAnswerSteps } from '../utils/qaEngine';
 import { RichText } from './RichText';
+import { QuestionVisuals } from './QuestionVisuals';
 import type { QuestionItem } from '../types/qa';
 
 interface QuestionCardProps {
@@ -172,6 +173,10 @@ export function QuestionCard({
                 </li>
               ))}
             </ol>
+
+            {item.visuals && item.visuals.length > 0 && (
+              <QuestionVisuals visuals={item.visuals} onCopyCode={handleCopySnippet} />
+            )}
 
             {/* Interactive Follow-up Questions */}
             {followUps.length > 0 && (

@@ -2,15 +2,19 @@ import {
   Activity,
   Boxes,
   Cloud,
+  CloudCog,
   Compass,
   Container,
   Cpu,
+  Database,
   GitBranch,
   Layers,
   Network,
+  Settings2,
   ShieldCheck,
   Siren,
   Terminal,
+  Users,
 } from 'lucide-react';
 import type { TopicIconName } from '../types/qa';
 
@@ -45,6 +49,14 @@ export function TopicIcon({ name, className = 'w-4 h-4' }: TopicIconProps) {
       return <ShieldCheck className={className} aria-hidden="true" />;
     case 'ai-finops':
       return <Cpu className={className} aria-hidden="true" />;
+    case 'behavioral':
+      return <Users className={className} aria-hidden="true" />;
+    case 'multi-cloud':
+      return <CloudCog className={className} aria-hidden="true" />;
+    case 'config-mgmt':
+      return <Settings2 className={className} aria-hidden="true" />;
+    case 'messaging':
+      return <Database className={className} aria-hidden="true" />;
   }
 }
 

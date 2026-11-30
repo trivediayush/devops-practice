@@ -12,9 +12,21 @@ import {
   tokenizeRichText,
 } from './qaEngine';
 
-test('catalog contains 480+ questions across 12 topics and all 5 experience years (1-5+)', () => {
-  assert.equal(TOPICS.length, 12);
-  assert.ok(ALL_QUESTIONS.length >= 480, `Expected >=480 questions, got ${ALL_QUESTIONS.length}`);
+test('catalog contains 2,000+ questions across 16 topics, diagrams, and all 5 experience years (1-5+)', () => {
+  assert.equal(TOPICS.length, 16);
+  assert.ok(ALL_QUESTIONS.length >= 2000, `Expected >=2000 questions, got ${ALL_QUESTIONS.length}`);
+
+  const topicSlugs = new Set(TOPICS.map((t) => t.slug));
+  const ids = new Set<string>();
+  let visualCount = 0;
+
+  for (const q of ALL_QUESTIONS) {
+    assert.ok(topicSlugs.has(q.topicSlug), `Unknown topicSlug "${q.topicSlug}" on ${q.id}`);
+    assert.equal(ids.has(q.id), false, `Duplicate question id "${q.id}"`);
+    ids.add(q.id);
+    if (q.visuals && q.visuals.length > 0) visualCount++;
+  }
+  assert.ok(visualCount >= 400, `Expected >=400 questions with diagrams/tables/snippets, got ${visualCount}`);
 
   const counts = computeExperienceCounts(ALL_QUESTIONS);
   for (const yr of [1, 2, 3, 4, 5] as const) {

@@ -90,7 +90,7 @@ export function TopicView({
       <div className="rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] p-10 text-center">
         <h1 className="text-xl font-bold text-[var(--ink-1)]">Topic not found</h1>
         <p className="text-sm text-[var(--ink-2)] mt-2">
-          Choose one of the 12 DevOps interview topics from the overview.
+          Choose one of the DevOps and behavioral interview topics from the overview.
         </p>
         <button
           type="button"

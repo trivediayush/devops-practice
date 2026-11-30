@@ -26,6 +26,7 @@ import {
   splitAnswerSteps,
 } from '../utils/qaEngine';
 import { RichText } from '../components/RichText';
+import { QuestionVisuals } from '../components/QuestionVisuals';
 import type { Difficulty, ExperienceYear, QuestionItem } from '../types/qa';
 
 interface MockInterviewViewProps {
@@ -350,6 +351,9 @@ export function MockInterviewView({
                       </li>
                     ))}
                   </ol>
+                  {current.visuals && current.visuals.length > 0 && (
+                    <QuestionVisuals visuals={current.visuals} onCopyCode={handleCopySnippet} />
+                  )}
                 </div>
 
                 {followUps.length > 0 && (

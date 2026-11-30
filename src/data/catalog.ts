@@ -1,5 +1,7 @@
 import legacyData from './legacyDataset.json';
+import reposData from './reposDataset.json';
 import { NEW_2026_TOPICS, QUESTIONS_2026 } from './questions2026';
+import { COMPANY_INTERVIEW_QUESTIONS, EXPANDED_REPO_TOPICS } from './companyQuestions';
 import type {
   ExperienceTrackMeta,
   FollowUpItem,
@@ -22,6 +24,7 @@ interface LegacyDataset {
 }
 
 const parsedLegacy = legacyData as unknown as LegacyDataset;
+const importedRepoQuestions = reposData as unknown as QuestionItem[];
 
 // Cohesive architectural accent palette (zero green, aligned with devops.atrivedi.online stone + cobalt palette)
 const LEGACY_TOPIC_VISUALS: Record<string, { icon: TopicIconName; shortName: string; accent: string }> = {
@@ -54,14 +57,23 @@ const legacyTopics: TopicDefinition[] = parsedLegacy.topics.map((t) => {
   };
 });
 
-export const TOPICS: TopicDefinition[] = [...legacyTopics, ...NEW_2026_TOPICS];
+export const TOPICS: TopicDefinition[] = [
+  ...legacyTopics,
+  ...NEW_2026_TOPICS,
+  ...EXPANDED_REPO_TOPICS,
+];
 
 const TOPIC_MAP = new Map<string, TopicDefinition>(TOPICS.map((t) => [t.slug, t]));
 
 const legacyQuestions: QuestionItem[] = parsedLegacy.topics.flatMap((t) => t.questions);
 
-// Place 2026 questions alongside legacy ones (ordered so 2026 trends surface cleanly when browsing)
-export const ALL_QUESTIONS: QuestionItem[] = [...QUESTIONS_2026, ...legacyQuestions];
+// Place 2026 trends and curated real-company scenarios first, followed by legacy and imported repository banks
+export const ALL_QUESTIONS: QuestionItem[] = [
+  ...QUESTIONS_2026,
+  ...COMPANY_INTERVIEW_QUESTIONS,
+  ...legacyQuestions,
+  ...importedRepoQuestions,
+];
 
 export const QUESTION_MAP = new Map<string, QuestionItem>(ALL_QUESTIONS.map((q) => [q.id, q]));
 

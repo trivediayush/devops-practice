@@ -16,7 +16,11 @@ export type TopicIconName =
   | 'incident'
   | 'platform'
   | 'security'
-  | 'ai-finops';
+  | 'ai-finops'
+  | 'behavioral'
+  | 'multi-cloud'
+  | 'config-mgmt'
+  | 'messaging';
 
 export interface FollowUpItem {
   question: string;
@@ -25,6 +29,20 @@ export interface FollowUpItem {
 
 export interface TopicFollowUp extends FollowUpItem {
   keywords: string[];
+}
+
+export interface DiagramTable {
+  headers: string[];
+  rows: string[][];
+}
+
+export interface QuestionVisual {
+  type: 'svg-diagram' | 'ascii' | 'table' | 'code';
+  title: string;
+  diagramKey?: string;
+  content?: string;
+  table?: DiagramTable;
+  caption?: string;
 }
 
 export interface QuestionItem {
@@ -38,6 +56,7 @@ export interface QuestionItem {
   kind: QuestionKind;
   followUps?: FollowUpItem[];
   focusArea?: string;
+  visuals?: QuestionVisual[];
 }
 
 export interface TopicDefinition {
