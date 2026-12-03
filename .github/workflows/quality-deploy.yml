@@ -1,6 +1,6 @@
 name: Quality Checks
 
-on:
+"on":
   pull_request:
     branches:
       - master
