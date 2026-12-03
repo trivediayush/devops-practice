@@ -101,14 +101,14 @@ jobs:
         if: steps.credentials.outputs.enabled == 'true'
         run: echo "Preview passed smoke tests: ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
 
-  production:
-    name: Stage, verify and promote production
+  production-stage:
+    name: Stage and smoke-test production candidate
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    environment:
-      name: production
+    outputs:
+      deployment_url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -152,16 +152,40 @@ jobs:
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
         run: node scripts/smoke-deployment.mjs
-      - name: Promote verified deployment to production
+      - name: Publish candidate URL for visual review
+        run: |
+          {
+            echo "## Production candidate ready for review"
+            echo "- Candidate: ${{ steps.deploy.outputs.url }}"
+            echo "- TypeScript and Vite build: passed"
+            echo "- Homepage and built assets smoke test: passed"
+            echo "- Production domains have not been changed."
+            echo "- Inspect this URL visually before approving the production promotion job."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  production-promote:
+    name: Approve and promote production candidate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: production-stage
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+      - name: Promote reviewed deployment to production
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel promote "${{ steps.deploy.outputs.url }}" --token="$VERCEL_TOKEN"
+          DEPLOYMENT_URL: ${{ needs.production-stage.outputs.deployment_url }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "::error::Missing VERCEL_TOKEN secret."; exit 1; }
+          test -n "$DEPLOYMENT_URL" || { echo "::error::No staged deployment URL was produced."; exit 1; }
+          vercel promote "$DEPLOYMENT_URL" --token="$VERCEL_TOKEN"
       - name: Deployment summary
         run: |
           {
-            echo "## Production deployment verified"
-            echo "- URL: ${{ steps.deploy.outputs.url }}"
-            echo "- TypeScript and Vite build: passed"
-            echo "- Homepage and built assets smoke test: passed"
-            echo "- Production promotion: completed"
+            echo "## Production promotion completed"
+            echo "- URL: ${{ needs.production-stage.outputs.deployment_url }}"
+            echo "- Production approval: granted"
+            echo "- Smoke tests: passed before promotion"
           } >> "$GITHUB_STEP_SUMMARY"
