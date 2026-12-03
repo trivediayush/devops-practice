@@ -1,6 +1,6 @@
 name: Roll back Vercel Production
 
-on:
+"on":
   workflow_dispatch:
     inputs:
       deployment_url:
