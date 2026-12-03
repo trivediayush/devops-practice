@@ -2,6 +2,7 @@ import legacyData from './legacyDataset.json';
 import reposData from './reposDataset.json';
 import { NEW_2026_TOPICS, QUESTIONS_2026 } from './questions2026';
 import { COMPANY_INTERVIEW_QUESTIONS, EXPANDED_REPO_TOPICS } from './companyQuestions';
+import { PREPARE_SH_QUESTIONS } from './prepareShQuestions';
 import type {
   ExperienceTrackMeta,
   FollowUpItem,
@@ -71,6 +72,7 @@ const legacyQuestions: QuestionItem[] = parsedLegacy.topics.flatMap((t) => t.que
 export const ALL_QUESTIONS: QuestionItem[] = [
   ...QUESTIONS_2026,
   ...COMPANY_INTERVIEW_QUESTIONS,
+  ...PREPARE_SH_QUESTIONS,
   ...legacyQuestions,
   ...importedRepoQuestions,
 ];
