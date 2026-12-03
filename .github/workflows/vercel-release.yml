@@ -1,4 +1,4 @@
-name: Vercel Production Release
+name: Stage Vercel Production Candidate
 
 "on":
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: vercel-production-release
+  group: vercel-production-stage
   cancel-in-progress: false
 
 jobs:
@@ -18,9 +18,6 @@ jobs:
     name: Stage and smoke-test production candidate
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    outputs:
-      deployment_url: ${{ steps.deploy.outputs.url }}
-      enabled: ${{ steps.credentials.outputs.enabled }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,26 +35,26 @@ jobs:
           if [[ -n "$VERCEL_TOKEN" && -n "$VERCEL_ORG_ID" && -n "$VERCEL_PROJECT_ID" ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Vercel release skipped. Configure VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID."
+            echo "::warning::Vercel staging skipped. Configure VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID."
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Install Vercel CLI
-        if: steps.credentials.outputs.enabled == 'true'
+        if: ${{ steps.credentials.outputs.enabled == 'true' }}
         run: npm install --global vercel@latest
       - name: Pull production project settings
-        if: steps.credentials.outputs.enabled == 'true'
+        if: ${{ steps.credentials.outputs.enabled == 'true' }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
       - name: Build production artifact
-        if: steps.credentials.outputs.enabled == 'true'
+        if: ${{ steps.credentials.outputs.enabled == 'true' }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: vercel build --prod --token="$VERCEL_TOKEN"
       - name: Create staged deployment without changing domains
-        if: steps.credentials.outputs.enabled == 'true'
+        if: ${{ steps.credentials.outputs.enabled == 'true' }}
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -65,32 +62,23 @@ jobs:
           set -o pipefail
           vercel deploy --prebuilt --prod --skip-domain --yes --token="$VERCEL_TOKEN" 2>&1 | tee deploy.log
           URL="$(grep -Eo 'https://[^[:space:]]+\.vercel\.app' deploy.log | tail -n 1)"
-          test -n "$URL"
+          test -n "$URL" || { echo "Could not extract the staged deployment URL."; exit 1; }
           echo "url=$URL" >> "$GITHUB_OUTPUT"
       - name: Smoke-test staged deployment
-        if: steps.credentials.outputs.enabled == 'true'
+        if: ${{ steps.credentials.outputs.enabled == 'true' }}
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
         run: node scripts/smoke-deployment.mjs
-      - name: Publish candidate URL
-        if: steps.credentials.outputs.enabled == 'true'
-        run: echo "Staged production candidate: ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
-      - name: Explain skipped release
-        if: steps.credentials.outputs.enabled != 'true'
-        run: echo "Quality checks can still pass. Add the three Vercel repository secrets to enable releases." >> "$GITHUB_STEP_SUMMARY"
-
-  promote:
-    name: Approve and promote production candidate
-    needs: stage
-    if: needs.stage.outputs.deployment_url != ''
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-    steps:
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
-      - name: Promote reviewed candidate
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          DEPLOYMENT_URL: ${{ needs.stage.outputs.deployment_url }}
-        run: vercel promote "$DEPLOYMENT_URL" --token="$VERCEL_TOKEN"
+      - name: Publish candidate URL and next step
+        if: ${{ steps.credentials.outputs.enabled == 'true' }}
+        run: |
+          {
+            echo "## Staged production candidate"
+            echo "- URL: ${{ steps.deploy.outputs.url }}"
+            echo "- Smoke tests passed."
+            echo "- Production domains have not changed."
+            echo "- Inspect the candidate, then run **Promote Vercel Deployment** with this URL to make it live."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Explain skipped staging
+        if: ${{ steps.credentials.outputs.enabled != 'true' }}
+        run: echo "Vercel staging skipped because repository secrets are not configured. No production domains were changed." >> "$GITHUB_STEP_SUMMARY"
