@@ -16,10 +16,11 @@ The IDs are available in the linked project's `.vercel/project.json` after runni
 
 - Pull requests run TypeScript validation and a Vite production build.
 - Same-repository pull requests also receive a Vercel Preview deployment when the three secrets are configured. The workflow checks the deployed HTML and every built JavaScript/CSS asset.
-- A push to `master` must pass the quality job. GitHub Actions then creates a production-target deployment with `--skip-domain`, smoke-tests it, and only then promotes that exact deployment to production.
-- A failed build or smoke test stops before promotion, so the existing production domain remains assigned to the previous deployment.
+- A push to `master` must pass the quality job. GitHub Actions creates a production-target deployment with `--skip-domain`, then smoke-tests it without changing production domains.
+- The workflow publishes the staged URL for visual review. The separate production promotion job uses the `production` GitHub Environment, so configured required reviewers must approve after inspecting the candidate and before it receives production traffic.
+- A failed build or smoke test stops before approval/promotion, so the existing production domain remains assigned to the previous deployment.
 
-Configure a GitHub Environment named `production`. Add required reviewers there if production promotions and rollbacks should require human approval.
+Configure a GitHub Environment named `production` and set **Required reviewers**. The staged production candidate is visible in the preceding job summary; reviewers should open it on desktop and mobile, inspect the changed screens, then approve or reject the promotion. Configure branch protection on `master` to require this workflow's quality check and pull-request review before merging.
 
 If Vercel's Git integration is also configured to auto-assign production domains on every push, it can bypass this workflow's promotion gate. Disable automatic production deployment for that Git integration (or configure Vercel Deployment Checks to require the GitHub Actions checks) so this workflow remains the only production release path.
 
