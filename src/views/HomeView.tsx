@@ -40,7 +40,7 @@ export function HomeView({
   return (
     <div className="space-y-10">
       {/* Architectural Hero (Stone & Graphite + Cobalt accent — matching devops.atrivedi.online) */}
-      <section className="rounded-2xl bg-[var(--surface-elv)] border border-[var(--divider)] p-5 sm:p-8 shadow-[var(--card-shadow)]">
+      <section className="home-hero rounded-2xl bg-[var(--surface-elv)] border border-[var(--divider)] p-5 sm:p-8 shadow-[var(--card-shadow)]">
         <div className="max-w-3xl">
           <p className="text-xs font-semibold text-[var(--brand-1)] mb-2">
             2026 DevOps, Cloud &amp; SRE Interview Bank
@@ -150,7 +150,7 @@ export function HomeView({
                 key={track.years}
                 type="button"
                 onClick={() => onNavigate(`#/experience/${track.years}`)}
-                className="group text-left rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] p-4 shadow-[var(--card-shadow)] hover:border-[var(--brand-1)] hover:shadow-[var(--card-shadow-hover)] transition-all duration-150 flex flex-col cursor-pointer"
+                className="surface-interactive group text-left rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] p-4 shadow-[var(--card-shadow)] hover:border-[var(--brand-1)] hover:shadow-[var(--card-shadow-hover)] transition-all duration-150 flex flex-col cursor-pointer"
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-base font-bold text-[var(--ink-1)] group-hover:text-[var(--brand-1)] transition-colors">
@@ -209,7 +209,7 @@ export function HomeView({
                 key={topic.slug}
                 type="button"
                 onClick={() => onNavigate(`#/t/${topic.slug}`)}
-                className="group text-left rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] p-5 shadow-[var(--card-shadow)] hover:border-[var(--brand-1)] hover:shadow-[var(--card-shadow-hover)] transition-all duration-150 flex flex-col cursor-pointer"
+                className="surface-interactive group text-left rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] p-5 shadow-[var(--card-shadow)] hover:border-[var(--brand-1)] hover:shadow-[var(--card-shadow-hover)] transition-all duration-150 flex flex-col cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="w-9 h-9 rounded-lg bg-[var(--surface-soft)] border border-[var(--divider)] inline-flex items-center justify-center text-[var(--ink-2)] group-hover:text-[var(--brand-1)] group-hover:border-[var(--brand-1)]/40 transition-colors shrink-0">

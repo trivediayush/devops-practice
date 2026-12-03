@@ -54,7 +54,7 @@ export function Header({
     }`;
 
   return (
-    <header className="sticky top-0 z-40 h-14 bg-[var(--surface-bg)] border-b border-[var(--divider)]">
+    <header className="site-header sticky top-0 z-40 h-14 border-b border-[var(--divider)]">
       {/* Subtle GPU-composited top reading rail matching devops.atrivedi.online */}
       <div
         aria-hidden="true"
