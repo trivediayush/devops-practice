@@ -63,7 +63,8 @@ export function QuestionCard({
     <article
       id={`q-${item.id}`}
       data-question-id={item.id}
-      className={`rounded-xl bg-[var(--surface-elv)] border transition-colors duration-150 ${
+      data-expanded={isExpanded}
+      className={`question-card rounded-xl bg-[var(--surface-elv)] border transition-colors duration-150 ${
         isExpanded
           ? 'border-[var(--brand-1)]/45 shadow-[var(--card-shadow-hover)]'
           : 'border-[var(--divider)] shadow-[var(--card-shadow)] hover:border-[var(--ink-3)]/50'
