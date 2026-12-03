@@ -1,0 +1,53 @@
+name: Promote Vercel Deployment
+
+"on":
+  workflow_dispatch:
+    inputs:
+      deployment_url:
+        description: Full Vercel deployment URL or deployment ID from the staging workflow
+        required: true
+        type: string
+      confirm:
+        description: Type PROMOTE to confirm production promotion
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-production-promotion
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote reviewed deployment to production
+    if: ${{ inputs.confirm == 'PROMOTE' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Validate deployment target
+        env:
+          TARGET: ${{ inputs.deployment_url }}
+        run: |
+          if [[ ! "$TARGET" =~ ^https://[a-zA-Z0-9.-]+\.vercel\.app$ && ! "$TARGET" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+            echo "::error::Provide a Vercel deployment URL or deployment ID."
+            exit 1
+          fi
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+      - name: Promote reviewed deployment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          TARGET: ${{ inputs.deployment_url }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "::error::Missing VERCEL_TOKEN secret."; exit 1; }
+          vercel promote "$TARGET" --token="$VERCEL_TOKEN"
+      - name: Deployment summary
+        run: |
+          {
+            echo "## Production promotion completed"
+            echo "- Target: ${{ inputs.deployment_url }}"
+            echo "- Verify the production domain and key application routes."
+          } >> "$GITHUB_STEP_SUMMARY"
