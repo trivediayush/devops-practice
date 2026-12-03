@@ -1,6 +1,6 @@
 name: Vercel Production Release
 
-on:
+"on":
   push:
     branches:
       - master
