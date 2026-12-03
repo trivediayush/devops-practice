@@ -170,6 +170,12 @@
 }
 
 @layer components {
+  .home-hero {
+    background-image:
+      radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--brand-1) 9%, transparent), transparent 44%),
+      linear-gradient(145deg, color-mix(in srgb, var(--surface-elv) 96%, var(--brand-1)), var(--surface-elv) 58%);
+  }
+
   .site-header {
     background: color-mix(in srgb, var(--surface-bg) 88%, transparent);
     -webkit-backdrop-filter: saturate(150%) blur(16px);
@@ -178,7 +184,6 @@
   }
 
   .question-card {
-    overflow: clip;
     transition:
       border-color 180ms var(--ease-out-expo),
       box-shadow 180ms var(--ease-out-expo),
