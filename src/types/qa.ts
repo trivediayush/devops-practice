@@ -5,37 +5,15 @@ export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 export type QuestionKind = 'scenario' | 'edge-case' | 'architecture' | 'troubleshooting';
 
 export type TopicIconName =
-  | 'kubernetes'
-  | 'docker'
-  | 'cicd'
-  | 'terraform'
-  | 'aws'
-  | 'linux'
-  | 'networking'
-  | 'monitoring'
-  | 'incident'
-  | 'platform'
-  | 'security'
-  | 'ai-finops'
-  | 'behavioral'
-  | 'multi-cloud'
-  | 'config-mgmt'
-  | 'messaging';
+  | 'kubernetes' | 'docker' | 'cicd' | 'terraform' | 'aws' | 'linux'
+  | 'networking' | 'monitoring' | 'incident' | 'platform' | 'security'
+  | 'ai-finops' | 'behavioral' | 'multi-cloud' | 'config-mgmt' | 'messaging';
 
-export interface FollowUpItem {
-  question: string;
-  answer: string;
-}
+export interface FollowUpItem { question: string; answer: string; }
+export interface TopicFollowUp extends FollowUpItem { keywords: string[]; }
+export interface QuestionSource { label: string; url: string; }
 
-export interface TopicFollowUp extends FollowUpItem {
-  keywords: string[];
-}
-
-export interface DiagramTable {
-  headers: string[];
-  rows: string[][];
-}
-
+export interface DiagramTable { headers: string[]; rows: string[][]; }
 export interface QuestionVisual {
   type: 'svg-diagram' | 'ascii' | 'table' | 'code';
   title: string;
@@ -57,6 +35,10 @@ export interface QuestionItem {
   followUps?: FollowUpItem[];
   focusArea?: string;
   visuals?: QuestionVisual[];
+  /** Company attribution is a reported tag, not a guarantee of an exact question. */
+  companyTags?: string[];
+  /** Public page or candidate-report source supporting the topic/question family. */
+  sources?: QuestionSource[];
 }
 
 export interface TopicDefinition {
@@ -69,7 +51,6 @@ export interface TopicDefinition {
   isNew2026?: boolean;
   followUps: TopicFollowUp[];
 }
-
 export interface ExperienceTrackMeta {
   years: ExperienceYear;
   label: string;
@@ -78,7 +59,6 @@ export interface ExperienceTrackMeta {
   summary: string;
   focusSkills: string[];
 }
-
 export interface QuestionFilterState {
   query: string;
   topicSlug: string | 'all';
