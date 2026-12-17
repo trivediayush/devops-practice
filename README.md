@@ -33,5 +33,19 @@ Questions live in `data/data.js` (JSON assigned to `window.DATA`). Add objects t
 `{"id":999,"cat":"Docker","lvl":"Junior","q":"Question","a":"Answer sentence one. Sentence two."}`
 Each sentence becomes a numbered step. After editing, bump `V` in `sw.js` (e.g. v2) so phones get the new data.
 
+
+## Junior DevOps interview bank (1–2 years)
+
+An additional junior-level bank is maintained in `src/data/juniorCompanyQuestions.ts` and loaded by `src/data/catalog.ts`. It adds practical questions across Jenkins/CI/CD, Docker, Kubernetes, Terraform, AWS, Linux, networking, Git, monitoring and project discussion.
+
+Each question can include:
+- `companyTags`: company or anonymous/community attribution from the cited interview report.
+- `sources`: clickable public source label and URL.
+- `experienceYears` and `difficulty`: expected preparation level.
+
+**Source attribution note:** candidate reports are anecdotal and may be incomplete. Company tags mean that a topic/question family was reported in a public interview source; they do not guarantee identical wording, a current hiring rubric, or an official company answer. Answers in this repository are original study explanations written for practice. Anonymous/community questions are explicitly labelled as such.
+
+The uploaded *DevOps Interview Preparation Guide | 5 Years Experience* was also used as a topic-coverage reference. Its fundamentals and operational scenarios are suitable for junior practice, while senior architecture/leadership expectations should be treated as stretch material rather than a 1–2 year baseline.
+
 ## Files
 index.html, css/style.css, js/app.js, data/data.js, sw.js, manifest.json, icons/icon.svg
