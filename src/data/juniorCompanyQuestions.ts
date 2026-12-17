@@ -153,7 +153,7 @@ export const JUNIOR_COMPANY_QUESTIONS: QuestionItem[] = [
     is2026Trend: false, kind: 'scenario', focusArea: 'Bash · Process Monitoring',
     question: 'Write a Bash command or script to list processes using more than 400 MB of resident memory.',
     answer: 'A readable command is: ps -eo pid,comm,rss --no-headers | awk \'$3 > 400*1024 { printf "%s %s %.1f MiB\\n", $1, $2, $3/1024 }\'. ps reports RSS in KiB on common procps systems, so 400 MiB is 409600 KiB. For a reusable script, add a shebang, quote variables, handle an empty result, and document the unit. Confirm a suspicious process with ps -fp <PID> and pmap -x <PID> before taking action; high memory use alone is not a reason to kill it.',
-    companyTags: ['Electrifex (candidate-reported)'], sources: src.k8s,
+    companyTags: ['Glassdoor candidate reports · company not individually attributed'], sources: src.k8s,
   },
   {
     id: 'junior-glassdoor-linux-20', topicSlug: 'linux', experienceYears: 1, difficulty: 'Beginner',
