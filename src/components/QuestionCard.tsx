@@ -159,6 +159,17 @@ export function QuestionCard({
               Structured interview answer
             </p>
 
+            {item.companyTags && item.companyTags.length > 0 && (
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-[var(--ink-3)]">Company tag:</span>
+                {item.companyTags.map((company) => (
+                  <span key={company} className="rounded-md border border-[var(--divider)] px-2 py-1 text-[var(--ink-2)]">
+                    {company}
+                  </span>
+                ))}
+              </div>
+            )}
+
             <ol className="space-y-2.5 text-[15px] leading-relaxed text-[var(--ink-1)]">
               {steps.map((step, i) => (
                 <li key={i} className="flex items-start gap-3">
@@ -177,6 +188,22 @@ export function QuestionCard({
 
             {item.visuals && item.visuals.length > 0 && (
               <QuestionVisuals visuals={item.visuals} onCopyCode={handleCopySnippet} />
+            )}
+
+            {item.sources && item.sources.length > 0 && (
+              <div className="mt-4 text-xs text-[var(--ink-2)]">
+                <span className="font-semibold text-[var(--ink-3)]">Resources:</span>
+                <ul className="mt-1 list-disc pl-5 space-y-1">
+                  {item.sources.map((source) => (
+                    <li key={source.url}>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--brand-1)]">
+                        {source.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[var(--ink-3)]">Company tags indicate reported interview context; wording and answers are adapted for practice, not verified company answer keys.</p>
+              </div>
             )}
 
             {/* Interactive Follow-up Questions */}
