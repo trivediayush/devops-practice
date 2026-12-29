@@ -68,7 +68,7 @@ export function BrandEmblem({ className = 'w-7 h-7' }: { className?: string }) {
       className={className}
       aria-hidden="true"
     >
-      <rect width="88" height="88" rx="20" fill="#2558D9" />
+      <rect width="88" height="88" rx="20" fill="#F95738" />
       <rect
         x="2"
         y="2"
@@ -77,15 +77,15 @@ export function BrandEmblem({ className = 'w-7 h-7' }: { className?: string }) {
         rx="18"
         fill="none"
         stroke="#FFFFFF"
-        strokeOpacity="0.18"
+        strokeOpacity="0.22"
         strokeWidth="2"
       />
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d="M23 30 L38 44 L23 58" stroke="#FFFFFF" strokeWidth="6.5" />
-        <path d="M43 58 H63" stroke="#BFDBFE" strokeWidth="6" />
-        <path d="M51 28 H63 V42" stroke="#FFFFFF" strokeWidth="4.5" strokeOpacity="0.92" />
+        <path d="M43 58 H63" stroke="#FFE4DD" strokeWidth="6" />
+        <path d="M51 28 H63 V42" stroke="#FFFFFF" strokeWidth="4.5" strokeOpacity="0.94" />
         <circle cx="48" cy="28" r="5" fill="#FFFFFF" />
-        <circle cx="63" cy="44" r="5" fill="#BFDBFE" />
+        <circle cx="63" cy="44" r="5" fill="#FFE4DD" />
       </g>
     </svg>
   );

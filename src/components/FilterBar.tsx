@@ -1,5 +1,5 @@
 import { ChevronsDownUp, ChevronsUpDown, RotateCcw, Search, Sparkles } from 'lucide-react';
-import { TOPICS } from '../data/catalog';
+import { TOPIC_SUMMARIES } from '../data/metadata';
 import type { Difficulty, ExperienceYear, QuestionFilterState } from '../types/qa';
 
 interface FilterBarProps {
@@ -78,8 +78,8 @@ export function FilterBar({
             aria-label="Filter by topic"
             className="h-10 px-3 rounded-lg bg-[var(--surface-elv)] border border-[var(--divider)] text-sm text-[var(--ink-1)] focus:border-[var(--brand-1)] focus:outline-none cursor-pointer sm:w-48 shrink-0"
           >
-            <option value="all">All Topics ({TOPICS.length})</option>
-            {TOPICS.map((t) => (
+            <option value="all">All Topics ({TOPIC_SUMMARIES.length})</option>
+            {TOPIC_SUMMARIES.map((t) => (
               <option key={t.slug} value={t.slug}>
                 {t.shortName}
               </option>

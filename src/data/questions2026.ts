@@ -7,7 +7,7 @@ export const NEW_2026_TOPICS: TopicDefinition[] = [
     shortName: 'Platform & GitOps',
     blurb: 'Internal Developer Platforms, Backstage golden paths, Crossplane control planes, Argo CD & Flux v2.',
     icon: 'platform',
-    accent: '#2558d9',
+    accent: '#6D28D9',
     isNew2026: true,
     followUps: [
       {
@@ -33,7 +33,7 @@ export const NEW_2026_TOPICS: TopicDefinition[] = [
     shortName: 'DevSecOps',
     blurb: 'SBOM & Sigstore Cosign, SLSA provenance, Kyverno/OPA admission policies, Vault dynamic secrets, and Falco.',
     icon: 'security',
-    accent: '#4f46e5',
+    accent: '#E11D48',
     isNew2026: true,
     followUps: [
       {
@@ -59,7 +59,7 @@ export const NEW_2026_TOPICS: TopicDefinition[] = [
     shortName: 'AI Infra & FinOps',
     blurb: 'GPU scheduling on Kubernetes, LLM inference autoscaling, OpenCost/FinOps unit economics, and AIOps guardrails.',
     icon: 'ai-finops',
-    accent: '#b45309',
+    accent: '#D91E75',
     isNew2026: true,
     followUps: [
       {
@@ -981,5 +981,561 @@ export const QUESTIONS_2026: QuestionItem[] = [
     focusArea: 'GPU Cluster Reliability & XID Failures',
     question: 'A distributed GPU training or high-throughput inference cluster experiences silent job hangs and sudden node failures. How do you automate GPU hardware health checks in Kubernetes?',
     answer: 'GPUs fail far more frequently than CPU nodes via ECC double-bit memory errors, NVLink degradation, or NVIDIA XID kernel errors. Run Node Problem Detector paired with NVIDIA DCGM active/passive health checks to watch XID error codes and thermal/memory faults. Automatically taint and cordon unhealthy GPU nodes, trigger graceful checkpointing/draining for running pods, and integrate with cloud node auto-repair (e.g., AWS EKS Node Health Monitoring / Karpenter replacement) so defective hardware is swapped without manual on-call intervention.'
+  },
+  // =========================================================================
+  // EXPANDED 2026 AI INFRA, MLOPS & FINOPS BANK (+26 Q&As -> 34 total)
+  // =========================================================================
+  {
+    id: 'q2026-ai-9',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'vLLM & PagedAttention',
+    question: 'Why did vLLM replace naive Hugging Face Transformers serving for production LLM inference, and how does PagedAttention cut VRAM waste?',
+    answer: 'Naive serving pre-allocates contiguous KV-cache memory for each request at its maximum sequence length, wasting 60%–80% of GPU VRAM to internal fragmentation. vLLM introduces PagedAttention, which breaks the KV cache into fixed-size non-contiguous blocks mapped via a virtual block table—just like OS virtual memory paging. Paired with continuous iteration-level batching, it lets you serve 2x–4x higher concurrent throughput on the same GPU fleet without OOM crashes.'
+  },
+  {
+    id: 'q2026-ai-10',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'SGLang & RadixAttention',
+    question: 'When would you choose SGLang over vLLM in a multi-turn chat, RAG, or agentic workflow?',
+    answer: 'SGLang excels when requests share long common prefixes—such as system prompts, few-shot examples, tool schemas, or multi-turn agent histories. Its RadixAttention stores KV-cache blocks in a radix tree across requests so repeated prefixes hit GPU memory directly instead of recomputing prefill tokens, cutting TTFT dramatically. It also provides faster constrained JSON/regex decoding via compressed finite-state machines. Run head-to-head benchmarks on your real prompt-prefix ratio and output-length distribution before standardizing.'
+  },
+  {
+    id: 'q2026-ai-11',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Kueue Gang Scheduling',
+    question: 'Standard kube-scheduler causes deadlocks when running multi-node GPU training jobs on a shared cluster. How does Kueue fix this?',
+    answer: 'If a 4-node distributed PyTorch job needs 32 GPUs simultaneously, kube-scheduler can place 2 pods and leave the other 2 pending while another job grabs the remaining GPUs—starving both jobs indefinitely. Kueue adds job-level queueing with all-or-nothing gang scheduling, fair-share ClusterQueues, borrowing/lending quotas across teams, and preemption policies. A job waits in the queue until the full quota is reserved, then admits all pods atomically so expensive GPUs never sit idle waiting on peers.'
+  },
+  {
+    id: 'q2026-ai-12',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Kubernetes DRA',
+    question: 'What limitations of Kubernetes Device Plugins does Dynamic Resource Allocation (DRA) solve for GPU and accelerator scheduling?',
+    answer: 'Legacy Device Plugins only expose opaque integer counts like `nvidia.com/gpu: 2`, so the scheduler cannot express VRAM minimums, GPU interconnect topology (NVLink vs PCIe), driver versions, or sharing parameters. DRA uses ResourceClaims, ResourceClaimTemplates, and CEL-based DeviceClasses so workloads declaratively request exact accelerator capabilities and share devices safely across containers. The kube-scheduler validates structured hardware topology before binding pods, preventing suboptimal cross-NUMA placements.'
+  },
+  {
+    id: 'q2026-ai-13',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'troubleshooting',
+    focusArea: 'KV-Cache Bottlenecks',
+    question: 'Your vLLM service shows high `gpu_cache_usage_perc` and sudden latency spikes during long-context requests even with low tokens/sec. What is happening and how do you fix it?',
+    answer: 'Long prompts fill the KV cache faster than requests finish, forcing vLLM to preempt and swap/recompute active requests—causing sharp tail-latency spikes. Check `vllm:num_preemptions_total` and prompt-length p99 distributions. Fix it by capping `max_model_len`, enabling FP8 KV-cache quantization to halve VRAM footprint, routing long-context requests to a dedicated pool, or adding disaggregated prefill/decode workers with prefix-cache-aware routing.'
+  },
+  {
+    id: 'q2026-ai-14',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Disaggregated Prefill & Decode',
+    question: 'Why do high-scale LLM platforms split prefill and decode onto separate GPU pools?',
+    answer: 'Prefill (processing the input prompt) is compute-bound, whereas decode (generating output tokens autoregressively) is memory-bandwidth-bound. Colocating both lets a huge prefill burst stall inter-token latency (ITL) for every streaming user sharing that GPU. Disaggregating them lets you size prefill workers for peak FLOPs and decode workers for peak HBM bandwidth, transferring the KV cache over high-speed RDMA/InfiniBand or NVLink while hitting strict TTFT and ITL SLOs independently.'
+  },
+  {
+    id: 'q2026-ai-15',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Gateway API Inference Extension',
+    question: 'How does the Kubernetes Gateway API Inference Extension improve LLM serving compared to a regular Envoy HTTPRoute?',
+    answer: 'A standard HTTPRoute sees only HTTP path, headers, and active connections, so it cannot tell whether a GPU pod has a warm prefix cache or an overflowing KV cache. The Inference Extension adds InferencePool, InferenceModel, and an Endpoint Picker (EPP) sidecar that reads live vLLM/SGLang metrics—queue depth, KV-cache usage, loaded LoRA adapter, and prompt prefix affinity—plus request criticality tiers so interactive chat preempts batch summarization.'
+  },
+  {
+    id: 'q2026-ai-16',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'FOCUS Billing & OpenCost AI',
+    question: 'Finance runs AWS, GCP, and external LLM token APIs and wants one unified AI spend dashboard. How do you model it with OpenCost and FOCUS?',
+    answer: 'Adopt the FinOps Open Cost and Usage Specification (FOCUS) to normalize heterogeneous cloud bills (AWS CUR, GCP BigQuery export, Azure Cost Management) into a single schema with consistent billing columns. Pair it with OpenCost for in-cluster Kubernetes GPU/CPU/PV allocation tagged by tenant, model, and environment, and ingest third-party LLM gateway logs (input/output token counts) so executives see unified cost per feature and cost per 1,000 successful tasks.'
+  },
+  {
+    id: 'q2026-ai-17',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'MCP & Agent Sandboxing',
+    question: 'Your platform runs AI coding and tool-use agents powered by MCP servers that execute shell commands or Python code. How do you sandbox them in Kubernetes?',
+    answer: 'Never execute untrusted agent-generated code inside standard shared-kernel runc containers. Run agent tool sandboxes inside microVM or userspace-kernel runtimes such as Kata Containers, Firecracker, or gVisor via Kubernetes RuntimeClass. Pair isolation with default-deny NetworkPolicies (allowing egress only to an explicit allowlist proxy), read-only root filesystems, ephemeral tmpfs with strict size/CPU/PID cgroup limits, short-lived scoped tokens instead of ambient node IAM roles, and automatic pod teardown after each session.'
+  },
+  {
+    id: 'q2026-ai-18',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'AI Gateway & Token Rate Limiting',
+    question: 'One runaway client loop burns $12,000 in LLM API credits overnight. How do you prevent this at the platform layer?',
+    answer: 'Place a centralized AI Gateway (such as LiteLLM, Envoy AI Gateway, or Kong AI Gateway) in front of every internal and external model call. Enforce per-tenant token-per-minute (TPM) and daily dollar-budget rate limits using Redis counters, hard circuit breakers, and semantic response caching. Require every caller to authenticate with a virtual key tied to a cost center, and trigger real-time burn-rate alerts when spend crosses 2x the hourly baseline.'
+  },
+  {
+    id: 'q2026-ai-19',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Model Weight Cold Starts',
+    question: 'Autoscaling a 70B LLM pod takes 11 minutes because it downloads 140 GB of weights from object storage. How do you cut startup to under 60 seconds?',
+    answer: 'Eliminate WAN downloads on the hot scale-out path by caching model weights on node-local NVMe SSDs, high-throughput parallel filesystems (AWS FSx for Lustre / GCP Hyperdisk), or OCI image streaming via SOCI/Stargz and Run:ai Model Streamer. Keep weights in Safetensors format for zero-copy mmap loading, pre-warm a small standby buffer during peak windows, and use Karpenter instance selection pinned to NVMe-backed GPU families.'
+  },
+  {
+    id: 'q2026-ai-20',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Quantization & Quality Trade-offs',
+    question: 'A team wants to cut GPU bills in half by quantizing their 70B FP16 model to FP8 or INT4 AWQ. What deployment and validation steps do you require?',
+    answer: 'Quantization halves VRAM (often letting a 70B model fit on fewer or cheaper GPUs) and boosts decode throughput, but can subtly degrade reasoning, tool-calling accuracy, or JSON adherence. Gate promotion in CI/CD by running automated golden-set evals measuring task accuracy, hallucination rate, and schema compliance alongside latency/throughput benchmarks (TTFT, TPOT, tokens/sec). Roll out via shadow traffic or 5% canary through your AI Gateway before decommissioning FP16 capacity.'
+  },
+  {
+    id: 'q2026-ai-21',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Multi-LoRA Serving',
+    question: 'You have 40 fine-tuned customer LoRA adapters built on the same base model. How do you avoid deploying 40 separate GPU replicas?',
+    answer: 'Run a single pool of base-model workers with dynamic multi-LoRA serving (supported natively in vLLM and SGLang via `--enable-lora`). Keep the shared base weights pinned in GPU VRAM, cache hot LoRA adapters in VRAM/CPU RAM with LRU eviction, and use adapter-aware routing at the Gateway API Inference Extension so requests for the same adapter land on a pod that already has it loaded.'
+  },
+  {
+    id: 'q2026-ai-22',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'OpenTelemetry GenAI Observability',
+    question: 'What telemetry signals should you emit to debug latency, cost, and quality regressions in production LLM pipelines?',
+    answer: 'Adopt OpenTelemetry GenAI semantic conventions so spans across RAG retrieval, prompt rendering, tool calls, and model invocations correlate end-to-end. Capture model name, prompt/completion token counts, TTFT, inter-token latency, cache hit status, finish reason, and tool error codes—while scrubbing or redacting raw PII prompts before export. Aggregate SLO dashboards on p95 TTFT, error/timeout rate, token cost per tenant, and fallback-model trigger rate.'
+  },
+  {
+    id: 'q2026-ai-23',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 2,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Spot GPUs & Checkpointing',
+    question: 'How do you safely run LLM fine-tuning or batch inference on Spot GPU instances to save 60%–70% without losing days of work?',
+    answer: 'Treat Spot preemption as guaranteed: listen for cloud termination notices (e.g., EC2 IMDSv2 2-minute warning via AWS Node Termination Handler) and flush model optimizer states asynchronously to fast durable object storage (S3/GCS). Use small checkpoint intervals with PyTorch Distributed Checkpoint (DCP) or Ray Train, configure multi-AZ / multi-instance-family fallback pools in Karpenter, and keep low-latency interactive serving on Reserved/On-Demand capacity.'
+  },
+  {
+    id: 'q2026-ai-24',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Speculative Decoding',
+    question: 'Explain how speculative decoding accelerates LLM decode latency without changing the output distribution.',
+    answer: 'Autoregressive decode generates one token per GPU forward pass, leaving Tensor Cores underutilized. Speculative decoding pairs a large target model with a tiny draft model (or Eagle/MTP heads) that quickly proposes K candidate tokens; the target model verifies all K tokens in a single parallel forward pass and accepts the matching prefix. Mathematically it preserves exact target-model output probabilities, yielding 1.5x–3x lower inter-token latency on predictable outputs like code or JSON.'
+  },
+  {
+    id: 'q2026-ai-25',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'GPU Interconnects & RDMA/EFA',
+    question: 'Why does distributed LLM training stall on standard TCP VPC networking, and what networking primitives fix it?',
+    answer: 'All-reduce gradient synchronization across dozens of GPUs saturates standard kernel-space TCP stacks with CPU overhead, tail latency, and jitter. Production training uses GPUDirect RDMA over InfiniBand, RoCEv2, or AWS EFA so GPU HBM reads/writes directly across nodes bypassing the host CPU and OS kernel. Pair it with topology-aware Kubernetes scheduling (keeping tightly coupled pods inside the same spine/leaf fabric block) and NCCL timeout/tuning flags to detect slow straggler links quickly.'
+  },
+  {
+    id: 'q2026-ai-26',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Model Supply Chain Security',
+    question: 'An ML engineer pulls a `.pkl` model file directly from a public hub into a production pod. What supply-chain risks does that introduce, and how do you secure it?',
+    answer: 'Python pickle deserialization can execute arbitrary remote code the instant the model loads. Ban `.pkl`/`.pt` pickle weights in production and require safe tensor formats (`safetensors`). Mirror approved models through an internal artifact registry with license/malware scanning, sign model artifacts and manifests with Sigstore Cosign, enforce immutable SHA digests via Kyverno admission policies, and block direct egress from production GPU pods to public model hubs.'
+  },
+  {
+    id: 'q2026-ai-27',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Prompt Injection & AI Guardrails',
+    question: 'Where should you enforce prompt-injection filtering, PII redaction, and egress DLP for enterprise LLM applications?',
+    answer: 'Enforce defense-in-depth at the AI Gateway rather than relying solely on system-prompt wording. Run fast streaming guardrails before upstream inference to redact secrets/PII, block known jailbreak patterns, and verify tenant ACLs on retrieved RAG chunks BEFORE injecting context into the prompt (document-level authorization). On tool execution, enforce least-privilege RBAC and human-in-the-loop confirmation for destructive mutations so even a successful prompt injection cannot exfiltrate data or drop resources.'
+  },
+  {
+    id: 'q2026-ai-28',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Build vs Buy LLM Inference',
+    question: 'As a Staff Platform Engineer, how do you decide between managed token APIs (Bedrock/Vertex/OpenAI) and self-hosted vLLM on Kubernetes GPUs?',
+    answer: 'Model total cost of ownership including GPU idle headroom, reserved capacity commitments, engineering on-call overhead, and compliance requirements. Managed APIs almost always win under moderate, spiky traffic or when frontier model quality matters most. Self-hosting breaks even when sustained utilization stays high (>50%–60% 24x7), when data residency/air-gapped compliance forbids external APIs, when custom LoRA/quantized models deliver better latency/cost per token, or when you can arbitrage committed GPU blocks.'
+  },
+  {
+    id: 'q2026-ai-29',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 2,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'scenario',
+    focusArea: 'RAG Vector DB Operations',
+    question: 'Your RAG pipeline retrieves stale or deleted documents and p99 vector search latency jumped 5x after ingesting 10M embeddings. How do you fix it?',
+    answer: 'Run an incremental CDC/sync ingestion job keyed by document checksum and tenant ID so deletions and ACL updates propagate idempotently instead of leaving orphan vectors. For latency, inspect HNSW index memory fit (if vectors spill out of RAM onto disk, p99 collapses), tune `ef_search`/`M` recall-latency trade-offs, pre-filter by metadata/tenant partition instead of scanning the full index, and track recall@k alongside query latency.'
+  },
+  {
+    id: 'q2026-ai-30',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 3,
+    difficulty: 'Intermediate',
+    is2026Trend: true,
+    kind: 'scenario',
+    focusArea: 'AI Gateway Fallbacks & Resilience',
+    question: 'Your primary LLM API provider hits a regional 429 rate-limit outage during peak hours. How do you keep user-facing AI features online gracefully?',
+    answer: 'Configure automated multi-region and multi-provider fallback routing inside your AI Gateway with exponential backoff, jitter, and per-region circuit breakers. Map each workload tier to an approved fallback model (e.g., primary region -> secondary region -> backup provider or smaller self-hosted model), test failover quarterly via chaos drills, and degrade non-critical features (like background summaries) first so interactive user traffic retains quota.'
+  },
+  {
+    id: 'q2026-ai-31',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 4,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Semantic Caching Trade-offs',
+    question: 'When does semantic caching reduce LLM spend significantly, and when can it create severe correctness or security bugs?',
+    answer: 'Semantic caching embeds incoming queries and returns cached answers when cosine similarity exceeds a high threshold—great for repetitive FAQ/docs bots or public search queries. It breaks dangerously on personalized, time-sensitive, or tenant-scoped prompts where two nearly identical strings mean different things (e.g., "show Q1 revenue" vs "show Q2 revenue" or cross-tenant data leaks). Always partition cache keys by tenant ID + ACL scope + prompt version, and prefer exact prefix caching for multi-tenant apps.'
+  },
+  {
+    id: 'q2026-ai-32',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Multi-Region GPU Capacity Planning',
+    question: 'GPU instances like H100/B200 regularly hit cloud stockouts during traffic spikes. How do you design resilient GPU capacity across regions and providers?',
+    answer: 'Never tie mission-critical inference to a single AZ, instance family, or on-demand pool. Combine Capacity Reservations / Savings Plans for baseline steady load with multi-family fallback lists (e.g., L40S, A100, H100 with matching quantized containers validated in CI), maintain pre-staged model artifacts in secondary regions, and run capacity-block scheduling or multi-cloud burst pools behind your AI Gateway with latency-aware global routing.'
+  },
+  {
+    id: 'q2026-ai-33',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 2,
+    difficulty: 'Beginner',
+    is2026Trend: true,
+    kind: 'scenario',
+    focusArea: 'Non-Production Cost Hygiene',
+    question: 'Dev, staging, and preview GPU/EKS environments run 24x7 even though engineers only work 50 hours a week. How do you automate ~65% savings safely?',
+    answer: 'Tag non-prod clusters and namespaces with owner and schedule labels, then run automated off-hours scale-to-zero using Karpenter consolidation, Kube-downscaler, or EventBridge/CronJobs that pause dev databases and scale node groups to zero nights and weekends. Pair with ephemeral PR preview environments that carry a hard TTL (e.g., auto-delete 24h after inactivity or immediately on PR close) and expose a self-service Slack/Backstage button to wake an environment on demand.'
+  },
+  {
+    id: 'q2026-ai-34',
+    topicSlug: 'ai-infra-finops',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Agentic CI/CD & Safe Guardrails',
+    question: 'Engineering teams want to deploy AI agents that open Terraform PRs, modify Helm values, and triage alerts automatically. What guardrails govern agentic DevOps?',
+    answer: 'Treat AI agents like untrusted junior contributors with stricter identity boundaries: give them dedicated short-lived GitHub App/OIDC tokens that can only open draft PRs, never merge directly to `main` or hold cloud apply permissions. Require deterministic policy gates (OPA/Kyverno, Terraform plan review, Infracost diff, SAST) plus mandatory human code-owner approval for production changes, and log full prompt/tool-call transcripts for security auditing and rollback.'
+  },
+  // =========================================================================
+  // EXPANDED SENIOR / STAFF (5+ YRS) ARCHITECTURE & SRE BANK (+24 Q&As)
+  // =========================================================================
+  {
+    id: 'q2026-sr-1',
+    topicSlug: 'kubernetes',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'etcd Compaction & Scale Ceilings',
+    question: 'A 1,200-node Kubernetes cluster suffers slow API writes, leader elections, and `etcdserver: mvcc: database space exceeded`. How do you recover and prevent recurrence?',
+    answer: 'Immediately compact to the latest revision, defragment members ONE at a time (starting with followers, then transferring leadership and defragging the old leader) to reclaim disk space without losing quorum, and run `etcdctl alarm disarm`. Long term, raise `--quota-backend-bytes` only cautiously (default 2 GB, max ~8 GB), isolate etcd onto dedicated low-latency NVMe disks (<10ms fsync p99), aggressively prune bloated CRDs/Events/Helm release Secrets, enable API Priority & Fairness, and shard tenants into smaller clusters before hitting 5,000-node/high-watch-fanout ceilings.'
+  },
+  {
+    id: 'q2026-sr-2',
+    topicSlug: 'kubernetes',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'scenario',
+    focusArea: 'Zero-Downtime Fleet K8s Upgrades',
+    question: 'You must upgrade 40 production EKS/GKE clusters across 3 minor versions with strict 99.99% SLOs and teams running misconfigured PDBs. What is your fleet rollout playbook?',
+    answer: 'Start with automated pre-flight checks in CI/admission using Pluto or Kubent to block deprecated API versions, and audit overly strict PodDisruptionBudgets (`minAvailable: 100%` or `maxUnavailable: 0`) that hang drains. Upgrade in rings: Sandbox -> Canary prod -> Regional waves -> Tier-0 prod, keeping a bake window between rings. Use blue/green node pools via Karpenter drift or managed surge upgrades with automated rollback hooks, and ensure kubelet/CNI/CoreDNS/add-on compatibility matrices are validated as a single versioned bundle in GitOps.'
+  },
+  {
+    id: 'q2026-sr-3',
+    topicSlug: 'kubernetes',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Multi-Cluster vs Multi-Tenant',
+    question: 'When should a Staff Platform team split workloads into multiple single-purpose clusters instead of scaling one giant multi-tenant cluster?',
+    answer: 'One big cluster lowers control-plane overhead and simplifies networking, while many smaller clusters drastically shrink blast radius from bad RBAC, buggy admission webhooks, etcd overload, or CNI upgrades. Split clusters along hard fault-domain, compliance/PCI, regional latency, or environment boundaries (prod vs non-prod, GPU/AI vs stateless web). Manage fleet parity via GitOps Cluster API / Argo CD ApplicationSets and standardized Golden Add-on packs so 30 clusters require roughly the same toil as 3.'
+  },
+  {
+    id: 'q2026-sr-4',
+    topicSlug: 'kubernetes',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'troubleshooting',
+    focusArea: 'Control Plane Watch Storms',
+    question: 'After deploying a new internal operator across 500 namespaces, kube-apiserver CPU hits 100% and `kubectl` times out for everyone. How do you stop the bleeding and fix the design?',
+    answer: 'Use Kubernetes API Priority and Fairness (`FlowSchema` + `PriorityLevelConfiguration`) to throttle the runaway operator service account immediately while preserving bandwidth for kubelet heartbeats and SRE emergency access. Then inspect `apiserver_request_total` and `apiserver_watch_events_total` to find the culprit list/watch loop. Fix the operator to use shared Informer caches with field/label selectors, bookmark/resourceVersion resumption, exponential backoff with jitter, and paginated list calls instead of unindexed full-cluster polls.'
+  },
+  {
+    id: 'q2026-sr-5',
+    topicSlug: 'aws',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Cell-Based Multi-Region Failover',
+    question: 'How does cell-based architecture reduce blast radius compared to a traditional active-active multi-region deployment?',
+    answer: 'A classic active-active deployment can still suffer a global poison pill—one bad config push, schema migration, or retry storm cascades across both regions simultaneously. Cell-based architecture partitions customers into isolated, fixed-size cells (each with its own compute, database shard, queue, and routing slice) behind a thin, rock-solid cell router. Deployments and config changes roll out cell-by-cell; a catastrophic bug damages at most 1%–5% of users, and automated cell evacuation shifts traffic without risking neighboring healthy cells.'
+  },
+  {
+    id: 'q2026-sr-6',
+    topicSlug: 'aws',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Data-Plane vs Control-Plane Independence',
+    question: 'During a major cloud regional event, the AWS control plane (EC2/ASG/RDS APIs) degrades while existing instances stay healthy. How do you design systems to survive?',
+    answer: 'Follow the rule of static stability: never require a control-plane mutation (launching new nodes, calling IAM policy updates, or DNS record writes) on the failover path. Pre-provision multi-AZ/multi-region headroom so existing instances absorb single-AZ loss automatically, use Route 53 Application Recovery Controller (ARC) data-plane routing controls instead of control-plane DNS updates, and bake runtime dependencies locally so app pods boot without calling external SaaS control planes.'
+  },
+  {
+    id: 'q2026-sr-7',
+    topicSlug: 'aws',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Multi-Account Landing Zone Scale',
+    question: 'How do you structure AWS Organizations, SCPs, and IAM boundaries when scaling from 10 accounts to 250+ accounts across regulated business units?',
+    answer: 'Use Control Tower / Account Factory for Terraform (AFT) with strict OU separation (Security, Infrastructure/Shared Services, Workloads/Prod, Workloads/Non-Prod, Sandbox, Suspended). Enforce preventive guardrails with Service Control Policies (block root usage, disabling CloudTrail, unapproved regions, public S3 ACLs) and VPC endpoint policies, delegate detective governance to AWS Config + Security Hub, and keep blast radius tight with one account per service-environment pair plus federated AWS IAM Identity Center SSO.'
+  },
+  {
+    id: 'q2026-sr-8',
+    topicSlug: 'platform-engineering',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Org-Wide Golden Paths & Backstage',
+    question: 'Half the engineering org bypassed your Backstage Internal Developer Platform and still maintains copy-pasted Terraform. How do you drive real adoption without mandates?',
+    answer: 'Treat internal developers as customers and diagnose why the paved road has more friction than copy-pasting. Typically Golden Paths fail because they are either too rigid (blocking legitimate escape hatches) or outdated. Interview the top 3 dissenting teams, simplify the onboarding path to under 15 minutes from idea to canary URL, expose clean composable escape hatches via versioned templates, and embed visible perks (automatic SOC2 compliance, OTel dashboards, preview URLs, and on-call runbooks) so the paved road becomes the easiest path by default.'
+  },
+  {
+    id: 'q2026-sr-9',
+    topicSlug: 'platform-engineering',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Platform-as-a-Product Governance',
+    question: 'How do you decide what belongs inside the central Platform Team vs owned directly by stream-aligned product teams?',
+    answer: 'Use the Team Topologies cognitive-load lens: centralize undifferentiated heavy lifting that carries high security/compliance blast radius or benefits from shared leverage (cluster lifecycle, identity/OIDC, observability ingestion, CI/CD runners, golden service templates). Keep domain-specific business routing, SLO tuning, database schema ownership, and application alert thresholds inside product teams—supported by self-service abstractions and clear ownership contracts so the platform team never becomes a ticket-queue bottleneck.'
+  },
+  {
+    id: 'q2026-sr-10',
+    topicSlug: 'platform-engineering',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Crossplane vs Terraform at Org Scale',
+    question: 'When migrating an enterprise from Terraform to Crossplane (or running both), where do you draw the architectural line?',
+    answer: 'Keep Terraform/OpenTofu for foundational, infrequently mutated Day-0 infrastructure—VPCs, transit gateways, AWS Organizations, KMS root keys, and Kubernetes clusters themselves—where explicit plan/review/apply workflows shine. Use Crossplane for Day-1/Day-2 application-adjacent resources requested continuously by developers (RDS instances, SQS queues, S3 buckets, IAM roles) so Kubernetes continuously detects and heals drift via standard XRDs and RBAC without giving devs raw Terraform state access.'
+  },
+  {
+    id: 'q2026-sr-11',
+    topicSlug: 'incident-response',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'scenario',
+    focusArea: 'SEV-1 Incident Command Trade-offs',
+    question: 'You are Incident Commander during a SEV-1 checkout outage: 50 engineers flood the Zoom, leadership demands an ETA every 5 minutes, and two senior engineers argue over rollback vs hotfix. How do you run the room?',
+    answer: 'Restore order first: enforce strict IC roles (IC never touches the keyboard), assign a dedicated Communications Lead to post structured updates every 15 minutes on a status page/executive thread so leadership stays out of the debugging channel, and silence non-essential chat. Apply the mitigation-first bias: if the blast radius started after a deploy/flag change, execute the reversible rollback immediately instead of gambling on an untested forward hotfix; investigate root cause only after service SLOs recover.'
+  },
+  {
+    id: 'q2026-sr-12',
+    topicSlug: 'incident-response',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Retry Storms & Metastable Failures',
+    question: 'A brief 4-second database blip triggers a 45-minute total site outage long after the database recovered. Explain the metastable failure loop and how you break it.',
+    answer: 'When latency rises, client timeouts fire and aggressive retries multiply incoming traffic 3x–10x while queued work saturates connection pools and GC—keeping the system stuck in a degraded state even after the original trigger vanishes (a metastable failure). Break the loop with retry budgets (cap retries at ~10% of requests), exponential backoff with jitter, adaptive concurrency limits, LIFO/load-shedding queues at the edge, and explicit kill switches to drop non-critical traffic immediately.'
+  },
+  {
+    id: 'q2026-sr-13',
+    topicSlug: 'incident-response',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Blameless Postmortem Culture',
+    question: 'After three similar SEV-1s in two months, executives ask to "hold someone accountable" and stop deploys permanently. How do you respond as Staff SRE?',
+    answer: 'Reframe accountability from blaming individuals to fixing missing systemic guardrails—punishing honest mistakes makes engineers hide signals and slows future triage. Present objective incident data showing the shared contributing factor (e.g., lack of automated canary gates or missing load-shedding), propose time-boxed error-budget policy enforcement (freezing only risky feature deploys until the top 3 reliability actions ship), and track corrective items with owners, due dates, and measurable regression tests.'
+  },
+  {
+    id: 'q2026-sr-14',
+    topicSlug: 'terraform',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'State Blast-Radius Decomposition',
+    question: 'A single 4,000-resource Terraform state takes 18 minutes to plan and one typo locked out 30 engineers. How do you decompose it with zero downtime?',
+    answer: 'Split state along blast-radius and change-cadence boundaries: bootstrap/IAM, networking, data stores, clusters, and per-service app stacks. Use declarative `moved` and `import` blocks (plus `removed { lifecycle { destroy = false } }` on the source root) to migrate live cloud resources between states without deleting or recreating production infrastructure. Orchestrate dependencies cleanly with remote outputs/SSM parameters and enforce per-folder PR plans via Atlantis, Spacelift, or GitHub Actions path filters.'
+  },
+  {
+    id: 'q2026-sr-15',
+    topicSlug: 'terraform',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'OpenTofu State Encryption & Governance',
+    question: 'An auditor flags that Terraform state files contain plaintext database passwords and KMS keys even though S3 encryption-at-rest is enabled. How do you fix this?',
+    answer: 'S3 SSE encrypts disks against physical theft, not IAM principals who have `s3:GetObject` on the state bucket. First eliminate plaintext secrets from IaC wherever possible by referencing AWS Secrets Manager / Vault dynamically at runtime rather than generating them into state. Second, migrate to OpenTofu client-side state/plan encryption (AES-GCM keyed via KMS/PBKDF2) or locked-down dedicated state backends with strict least-privilege IAM, short-lived OIDC CI roles, and CloudTrail access alerts.'
+  },
+  {
+    id: 'q2026-sr-16',
+    topicSlug: 'ci-cd',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Monorepo CI at Enterprise Scale',
+    question: 'Your engineering org grew to 400 developers in a monorepo and CI queue times jumped to 55 minutes with 30% flaky failures. How do you architect sub-10-minute CI?',
+    answer: 'Combine five levers: (1) affected-graph target detection (Bazel/Nx/Turborepo) so PRs only build and test impacted packages, (2) remote content-addressed build and test caching across runners, (3) ephemeral autoscaled runners (ARC on K8s / Firecracker) with warm Docker layer caches, (4) merge queues with speculative batching so `main` stays green without thrashing, and (5) automated flake quarantine with SLO tracking so unreliable tests never train teams to blindly hit "re-run".'
+  },
+  {
+    id: 'q2026-sr-17',
+    topicSlug: 'ci-cd',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Progressive Delivery & Schema Migrations',
+    question: 'How do you guarantee zero-downtime canary rollbacks when a release includes a breaking database schema change?',
+    answer: 'Decouple schema changes from code rollouts using the Expand-and-Contract pattern across separate deploys: (1) Expand—add the new nullable column/index non-blockingly and dual-write from old/new code, (2) Backfill—migrate historical data asynchronously in throttled batches with verification checks, (3) Switch—cut reads to the new column behind a feature flag while retaining rollback safety, and (4) Contract—drop the legacy column only in a later release after zero reads remain.'
+  },
+  {
+    id: 'q2026-sr-18',
+    topicSlug: 'monitoring',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Observability Cardinality & Cost Control',
+    question: 'Your Prometheus/Datadog bill tripled in one quarter because developers added `user_id` and `request_id` as metric labels. How do you enforce cardinality hygiene at scale?',
+    answer: 'Metrics are for low-cardinality bounded dimensions (service, region, status class, route template); high-cardinality debugging attributes belong in distributed traces and structured logs. Drop runaway label explosions immediately at the OpenTelemetry Collector via transform/filter processors before ingestion. Put CI linters and per-team series budgets with automated alerts on `scrape_samples_scraped` spikes, use recording rules for heavy dashboards, and adopt tail-based trace sampling (keep 100% of errors/slow traces, 1%–5% of healthy traffic).'
+  },
+  {
+    id: 'q2026-sr-19',
+    topicSlug: 'monitoring',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Multi-Window Multi-Burn-Rate SLOs',
+    question: 'Why do static threshold alerts ("CPU > 85%" or "5xx > 1%") cause paging fatigue, and how do Google SRE multi-window burn-rate alerts fix it?',
+    answer: 'Static thresholds fire loudly on harmless spikes (CPU 90% with fast latency) and miss silent partial brownouts. Multi-window burn-rate alerts page only when error budget is draining dangerously fast across BOTH a short and long window—for example, 14.4x burn (2% of a 30-day budget lost in 1 hour) confirmed over both 5m and 1h windows to eliminate flapping and speed recovery. Slower burns (e.g., 3x over 6h) create tickets instead of waking on-call engineers.'
+  },
+  {
+    id: 'q2026-sr-20',
+    topicSlug: 'devsecops',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'SPIFFE/SPIRE Workload Identity',
+    question: 'You operate workloads across AWS EKS, GCP GKE, and on-prem bare metal that need mutual zero-trust authentication without static API keys. How do you architect it?',
+    answer: 'Deploy SPIFFE/SPIRE as a universal cryptographic workload identity plane. Each cluster runs SPIRE Agents that attest local pods via platform metadata (K8s ServiceAccount tokens, AWS IID, TPM) and issue short-lived X.509 SVID certificates encoded with SPIFFE IDs (rotating hourly). Connect clusters via SPIFFE Federation bundles so Envoy/Istio/Cilium mTLS and cloud IAM bridges verify workload identity cryptographically across clouds with zero static secrets or IP-allowlist fragility.'
+  },
+  {
+    id: 'q2026-sr-21',
+    topicSlug: 'devsecops',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'SLSA Level 3 & Hermetic Builds',
+    question: 'What concrete controls separate SLSA Level 3 from basic container signing, and how do you enforce them without paralyzing developer velocity?',
+    answer: 'Basic signing proves *who* pushed a tag; SLSA L3 proves *how* the artifact was built inside a hardened, isolated, ephemeral CI environment that cannot tamper with source or provenance. Run builds in ephemeral non-persistent runners with pinned digest base images, locked vendored dependencies, OIDC-issued Sigstore Cosign keyless signing + non-forgeable provenance attestations logged in Rekor, and Kyverno/Admission checks validating provenance on prod clusters—while supplying shared reusable GitHub Actions workflows so teams inherit compliance automatically.'
+  },
+  {
+    id: 'q2026-sr-22',
+    topicSlug: 'networking',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Zero-Downtime CNI Migration to Cilium',
+    question: 'How do you migrate a live 500-node production cluster from legacy iptables/kube-proxy CNI to Cilium eBPF with zero packet loss?',
+    answer: 'Never rip-and-replace a CNI in place on live traffic nodes. Use Cilium Hybrid/Node-pool migration: validate network policies, HostNetwork pods, and kernel compatibility (5.10+ for modern eBPF features) in staging with Hubble observability enabled. Bring up a parallel green node pool running Cilium eBPF (kube-proxy replacement + native routing), test cross-pool pod-to-pod and Service routing, cordon/drain workloads progressively using PDBs, monitor TCP retransmits and DNS latency, and keep rollback capacity until 100% of nodes cut over.'
+  },
+  {
+    id: 'q2026-sr-23',
+    topicSlug: 'docker',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'architecture',
+    focusArea: 'Fleet-Wide Supply-Chain Base Images',
+    question: 'Your company runs 300 microservices across Python, Go, and Node. When a critical OpenSSL/glibc zero-day drops, how do you patch and redeploy the fleet in under 4 hours?',
+    answer: 'Maintain centrally built, minimal golden base images (Chainguard/Distroless/hardened Alpine) stored in a single private registry, indexed by SBOMs (Syft) in a searchable catalog. When a CVE drops, query SBOMs instantly to identify exact impacted digests (avoiding guessing from Git repos), trigger automated rebuild pipelines for base images, cascade rebuilds/image bumps via Renovate or Argo CD Image Updater to canary -> prod waves, and block unpatched digests from deploying via Kyverno.'
+  },
+  {
+    id: 'q2026-sr-24',
+    topicSlug: 'behavioral',
+    experienceYears: 5,
+    difficulty: 'Advanced',
+    is2026Trend: true,
+    kind: 'scenario',
+    focusArea: 'Executive Risk & Trade-off Communication',
+    question: 'The VP of Product wants to skip load testing and multi-AZ failover work to hit a major launch date. How do you negotiate the trade-off as a Staff Engineer?',
+    answer: 'Never argue purely with engineering dogma ("that is bad practice"). Translate technical risk into concrete business outcomes: quantify likely downtime cost, SLA penalty exposure, blast radius (% of users impacted), and exact recovery time with vs without the work. Offer crisp options—e.g., Option A: launch on date with a controlled 10% invite rollout + kill switch + 2-week fast-follow for multi-AZ; Option B: delay 2 weeks for full HA—document the agreed risk acceptance transparently in an ADR, and execute cleanly.'
   }
 ];

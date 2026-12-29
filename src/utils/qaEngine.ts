@@ -192,3 +192,205 @@ export function formatTimer(totalSeconds: number): string {
   const secs = safe % 60;
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
+
+// =========================================================================
+// Structured Mock Interview Loop & Weak-Spots Engine (v2.0.0)
+// =========================================================================
+
+export type MockGrade = 'nailed' | 'polish' | 'missed';
+export type MockLoopLength = 5 | 10 | 0; // 0 = endless
+export type MockRolePreset =
+  | 'junior-1-2'
+  | 'mid-k8s-cloud-3'
+  | 'senior-sre-4-5'
+  | 'weak-spots'
+  | 'custom';
+
+export interface MockAttempt {
+  questionId: string;
+  topicSlug: string;
+  question: string;
+  grade: MockGrade;
+  seconds: number;
+}
+
+export interface TopicBreakdownRow {
+  topicSlug: string;
+  total: number;
+  nailed: number;
+  polish: number;
+  missed: number;
+  scorePercent: number;
+}
+
+export interface MockScoreSummary {
+  total: number;
+  nailed: number;
+  polish: number;
+  missed: number;
+  weightedScore: number; // nailed = 1, polish = 0.5, missed = 0
+  scorePercent: number;
+  averageSeconds: number;
+  verdict: string;
+  topicBreakdown: TopicBreakdownRow[];
+  missedIds: string[];
+}
+
+export function filterByRolePreset(
+  questions: QuestionItem[],
+  preset: MockRolePreset,
+  weakSpotIds: ReadonlySet<string>
+): QuestionItem[] {
+  switch (preset) {
+    case 'junior-1-2':
+      return questions.filter((q) => q.experienceYears === 1 || q.experienceYears === 2);
+    case 'mid-k8s-cloud-3':
+      return questions.filter(
+        (q) =>
+          q.experienceYears === 3 ||
+          (q.experienceYears === 2 &&
+            (q.topicSlug === 'kubernetes' || q.topicSlug === 'aws' || q.topicSlug === 'terraform'))
+      );
+    case 'senior-sre-4-5':
+      return questions.filter((q) => q.experienceYears === 4 || q.experienceYears === 5);
+    case 'weak-spots':
+      return questions.filter((q) => weakSpotIds.has(q.id));
+    case 'custom':
+    default:
+      return questions;
+  }
+}
+
+export function pickNextLoopQuestion(
+  pool: QuestionItem[],
+  seenIds: ReadonlySet<string>,
+  rng: () => number = Math.random
+): QuestionItem | null {
+  if (pool.length === 0) return null;
+  const unseen = pool.filter((q) => !seenIds.has(q.id));
+  const candidates = unseen.length > 0 ? unseen : pool;
+  const index = Math.floor(rng() * candidates.length);
+  return candidates[Math.min(index, candidates.length - 1)];
+}
+
+export function computeMockScoreSummary(attempts: MockAttempt[]): MockScoreSummary {
+  const total = attempts.length;
+  if (total === 0) {
+    return {
+      total: 0,
+      nailed: 0,
+      polish: 0,
+      missed: 0,
+      weightedScore: 0,
+      scorePercent: 0,
+      averageSeconds: 0,
+      verdict: 'Not started',
+      topicBreakdown: [],
+      missedIds: [],
+    };
+  }
+
+  let nailed = 0;
+  let polish = 0;
+  let missed = 0;
+  let totalSeconds = 0;
+  const missedIds: string[] = [];
+  const byTopic = new Map<string, { total: number; nailed: number; polish: number; missed: number }>();
+
+  for (const a of attempts) {
+    totalSeconds += Math.max(0, a.seconds);
+    const entry = byTopic.get(a.topicSlug) ?? { total: 0, nailed: 0, polish: 0, missed: 0 };
+    entry.total += 1;
+
+    if (a.grade === 'nailed') {
+      nailed += 1;
+      entry.nailed += 1;
+    } else if (a.grade === 'polish') {
+      polish += 1;
+      entry.polish += 1;
+      missedIds.push(a.questionId);
+    } else {
+      missed += 1;
+      entry.missed += 1;
+      missedIds.push(a.questionId);
+    }
+    byTopic.set(a.topicSlug, entry);
+  }
+
+  const weightedScore = nailed + polish * 0.5;
+  const scorePercent = Math.round((weightedScore / total) * 100);
+  const averageSeconds = Math.round(totalSeconds / total);
+
+  let verdict = 'Keep Drilling';
+  if (scorePercent >= 85) verdict = 'Staff-Bar Ready';
+  else if (scorePercent >= 70) verdict = 'Interview Ready';
+  else if (scorePercent >= 50) verdict = 'Almost There';
+
+  const topicBreakdown: TopicBreakdownRow[] = Array.from(byTopic.entries())
+    .map(([topicSlug, s]) => ({
+      topicSlug,
+      ...s,
+      scorePercent: Math.round(((s.nailed + s.polish * 0.5) / s.total) * 100),
+    }))
+    .sort((a, b) => a.scorePercent - b.scorePercent || b.total - a.total);
+
+  return {
+    total,
+    nailed,
+    polish,
+    missed,
+    weightedScore,
+    scorePercent,
+    averageSeconds,
+    verdict,
+    topicBreakdown,
+    missedIds,
+  };
+}
+
+export function applyMockGradeToProgress(
+  grade: MockGrade,
+  questionId: string,
+  state: {
+    learnedIds: ReadonlySet<string>;
+    weakSpotIds: ReadonlySet<string>;
+    savedIds: ReadonlySet<string>;
+  }
+): {
+  learnedIds: Set<string>;
+  weakSpotIds: Set<string>;
+  savedIds: Set<string>;
+} {
+  const learnedIds = new Set(state.learnedIds);
+  const weakSpotIds = new Set(state.weakSpotIds);
+  const savedIds = new Set(state.savedIds);
+
+  if (grade === 'nailed') {
+    learnedIds.add(questionId);
+    weakSpotIds.delete(questionId);
+  } else if (grade === 'polish') {
+    weakSpotIds.add(questionId);
+  } else {
+    learnedIds.delete(questionId);
+    weakSpotIds.add(questionId);
+    savedIds.add(questionId);
+  }
+
+  return { learnedIds, weakSpotIds, savedIds };
+}
+
+export function filterWeakSpotQuestions(
+  questions: QuestionItem[],
+  weakSpotIds: ReadonlySet<string>,
+  query = ''
+): QuestionItem[] {
+  const clean = query.toLowerCase().trim();
+  return questions.filter((q) => {
+    if (!weakSpotIds.has(q.id)) return false;
+    if (!clean) return true;
+    return `${q.question} ${q.answer} ${q.topicSlug} ${q.focusArea ?? ''}`
+      .toLowerCase()
+      .includes(clean);
+  });
+}
+

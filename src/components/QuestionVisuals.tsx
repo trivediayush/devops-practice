@@ -9,7 +9,7 @@ interface QuestionVisualsProps {
 /**
  * Renders architectural SVG diagrams, performance/scaling graphs, comparison tables,
  * ASCII flow diagrams, and code blocks inline inside expanded Q&A answers while strictly
- * respecting the platform's existing Stone & Graphite + Cobalt Blue CSS tokens.
+ * respecting the Vibrant Studio Swiss Technical Grid CSS tokens.
  */
 export function QuestionVisuals({ visuals, onCopyCode }: QuestionVisualsProps) {
   if (!visuals || visuals.length === 0) return null;
@@ -19,9 +19,9 @@ export function QuestionVisuals({ visuals, onCopyCode }: QuestionVisualsProps) {
       {visuals.map((visual, idx) => (
         <figure
           key={`${visual.type}-${visual.title}-${idx}`}
-          className="rounded-lg bg-[var(--surface-code-block)] border border-[var(--divider)] overflow-hidden"
+          className="rounded-lg studio-code-block overflow-hidden"
         >
-          <div className="px-3.5 py-2 border-b border-[var(--divider)] bg-[var(--surface-soft)] flex items-center justify-between gap-2">
+          <div className="px-3.5 py-2 border-b border-[var(--code-border)] bg-[var(--surface-soft)] flex items-center justify-between gap-2">
             <figcaption className="text-xs font-semibold text-[var(--ink-2)] truncate">
               {visual.title}
             </figcaption>
@@ -38,19 +38,19 @@ export function QuestionVisuals({ visuals, onCopyCode }: QuestionVisualsProps) {
           </div>
 
           {visual.type === 'svg-diagram' && visual.diagramKey && (
-            <div className="p-3 sm:p-4 overflow-x-auto">
+            <div className="p-3 sm:p-4 overflow-x-auto bg-[var(--surface-elv)]">
               <ArchitecturalDiagram diagramKey={visual.diagramKey} />
             </div>
           )}
 
           {visual.type === 'ascii' && visual.content && (
-            <pre className="p-3.5 text-[12px] sm:text-[12.5px] leading-[1.45] font-mono text-[var(--ink-1)] overflow-x-auto whitespace-pre">
+            <pre className="p-3.5 text-[12px] sm:text-[12.5px] leading-[1.45] font-mono text-[var(--code-ink)] overflow-x-auto whitespace-pre">
               {visual.content}
             </pre>
           )}
 
           {visual.type === 'code' && visual.content && (
-            <pre className="p-3.5 text-[12px] sm:text-[12.5px] leading-[1.5] font-mono text-[var(--ink-1)] overflow-x-auto whitespace-pre">
+            <pre className="p-3.5 text-[12px] sm:text-[12.5px] leading-[1.5] font-mono text-[var(--code-ink)] overflow-x-auto whitespace-pre">
               <code>{visual.content}</code>
             </pre>
           )}

@@ -4,46 +4,49 @@ import type { ActiveSection } from './Header';
 interface MobileBottomNavProps {
   activeSection: ActiveSection;
   savedCount: number;
-  onNavigate: (hash: string) => void;
+  weakSpotCount: number;
+  onNavigate: (path: string) => void;
 }
 
 export function MobileBottomNav({
   activeSection,
   savedCount,
+  weakSpotCount,
   onNavigate,
 }: MobileBottomNavProps) {
+  const queueTotal = savedCount + weakSpotCount;
   const items: Array<{
     key: ActiveSection;
     label: string;
-    hash: string;
+    path: string;
     icon: React.ReactNode;
     active: boolean;
   }> = [
     {
       key: 'home',
       label: 'Topics',
-      hash: '#/',
+      path: '/',
       icon: <Home className="w-4 h-4" aria-hidden="true" />,
       active: activeSection === 'home' || activeSection === 'topic',
     },
     {
       key: 'experience',
       label: 'Experience',
-      hash: '#/experience/1',
+      path: '/experience/3',
       icon: <GraduationCap className="w-4 h-4" aria-hidden="true" />,
       active: activeSection === 'experience',
     },
     {
       key: 'mock',
       label: 'Mock',
-      hash: '#/mock',
+      path: '/mock',
       icon: <Mic className="w-4 h-4" aria-hidden="true" />,
       active: activeSection === 'mock',
     },
     {
       key: 'saved',
-      label: savedCount > 0 ? `Saved (${savedCount})` : 'Saved',
-      hash: '#/saved',
+      label: queueTotal > 0 ? `Saved (${savedCount})` : 'Saved',
+      path: '/saved',
       icon: <Bookmark className="w-4 h-4" aria-hidden="true" />,
       active: activeSection === 'saved',
     },
@@ -59,7 +62,7 @@ export function MobileBottomNav({
         <button
           key={item.key}
           type="button"
-          onClick={() => onNavigate(item.hash)}
+          onClick={() => onNavigate(item.path)}
           aria-current={item.active ? 'page' : undefined}
           className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
             item.active

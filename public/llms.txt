@@ -1,0 +1,44 @@
+# DevOps Practice v2.0.0
+
+> Fast, structured DevOps, Cloud, SRE & AI-Infra interview practice studio with 2,201+ Q&As across 16 topics, 1–5+ year experience tracks, timed mock interview loops, and readiness scorecards.
+
+- Live App: https://practice.atrivedi.online/
+- Companion Cheatsheets: https://devops.atrivedi.online/
+- Visual Course: https://built-to-orchestrate.vercel.app/
+- Repository: https://github.com/trivediayush/devops-practice
+
+## Core Features
+- 2,201 structured interview Q&As with spoken numbered answers, inline CLI copy, SVG architecture diagrams, and likely interviewer follow-ups.
+- 189 curated 2026 trend scenarios covering AI Infrastructure (vLLM, SGLang, Kueue, DRA, MCP sandboxing, FOCUS FinOps), Platform Engineering, eBPF, and SLSA Level 3.
+- Structured Mock Interview Loops (5 Qs Quick Drill, 10 Qs Full Round, Endless Practice) with role presets, per-question timer, self-grading, and shareable Readiness Scorecards.
+- Spaced-repetition Weak Spots Queue persisted locally in browser storage.
+
+## Topics (16)
+- [Kubernetes](https://practice.atrivedi.online/topic/kubernetes): 213 Q&As (18 2026 trends) — Pods, probes, rollouts, networking, EKS. Most-asked topic in DevOps interviews.
+- [Docker](https://practice.atrivedi.online/topic/docker): 141 Q&As (7 2026 trends) — Images, networking, Compose, Dockerfile best practices, container debugging.
+- [CI/CD](https://practice.atrivedi.online/topic/ci-cd): 219 Q&As (7 2026 trends) — Jenkins, GitHub Actions, GitLab CI, caching, deployment strategies, pipeline failures.
+- [Terraform](https://practice.atrivedi.online/topic/terraform): 144 Q&As (8 2026 trends) — State, modules, environments, drift, imports, safe applies.
+- [AWS](https://practice.atrivedi.online/topic/aws): 168 Q&As (27 2026 trends) — EC2, VPC, IAM, S3, RDS, ALB. Networking and permissions are the favourite scenarios.
+- [Linux](https://practice.atrivedi.online/topic/linux): 290 Q&As (5 2026 trends) — Disk, permissions, processes, logs, networking commands. Basics asked in every round.
+- [Networking](https://practice.atrivedi.online/topic/networking): 59 Q&As (7 2026 trends) — DNS, SSL/TLS, load balancers, ports, troubleshooting connectivity step by step.
+- [Monitoring](https://practice.atrivedi.online/topic/monitoring): 121 Q&As (9 2026 trends) — Prometheus, Grafana, alerts, logs, SLOs. Shows maturity beyond just deploying.
+- [Incident Response](https://practice.atrivedi.online/topic/incident-response): 52 Q&As (8 2026 trends) — On-call, outages, RCA, communication. Where seniors are separated from juniors.
+- [Platform Engineering & GitOps](https://practice.atrivedi.online/topic/platform-engineering): 44 Q&As (44 2026 trends) — Internal Developer Platforms, Backstage golden paths, Crossplane control planes, Argo CD & Flux v2.
+- [DevSecOps & Supply Chain](https://practice.atrivedi.online/topic/devsecops): 40 Q&As (13 2026 trends) — SBOM & Sigstore Cosign, SLSA provenance, Kyverno/OPA admission policies, Vault dynamic secrets, and Falco.
+- [AI Infra, MLOps & FinOps](https://practice.atrivedi.online/topic/ai-infra-finops): 34 Q&As (34 2026 trends) — GPU scheduling on Kubernetes, LLM inference autoscaling, OpenCost/FinOps unit economics, and AIOps guardrails.
+- [Behavioral & Leadership (STAR)](https://practice.atrivedi.online/topic/behavioral): 52 Q&As (1 2026 trends) — Structured STAR-method behavioral interview Q&As covering conflict resolution, ownership, failure recovery, leadership, and team collaboration.
+- [Azure & GCP Cloud](https://practice.atrivedi.online/topic/multi-cloud): 179 Q&As (1 2026 trends) — Multi-cloud interview bank covering Microsoft Azure (AKS, Key Vault, Pipelines, VNets, Entra ID) and Google Cloud (GKE, IAM, Cloud Run, VPC, BigQuery).
+- [Ansible, Puppet, Chef & Salt](https://practice.atrivedi.online/topic/config-management): 290 Q&As (0 2026 trends) — Configuration management and fleet automation Q&As covering Ansible playbooks & Vault, Puppet manifests, Chef cookbooks, and SaltStack orchestration.
+- [Kafka & Elasticsearch (ELK)](https://practice.atrivedi.online/topic/messaging-search): 155 Q&As (0 2026 trends) — Distributed streaming and centralized search/logging Q&As covering Apache Kafka brokers, partitions, consumer groups, KRaft, Elasticsearch shards, and ELK pipelines.
+
+## Experience Tracks (1 to 5+ Years)
+- [1 Year Experience (Beginner / Entry)](https://practice.atrivedi.online/experience/1): 535 Q&As — Core Linux triage, Dockerfiles, Git & CI fundamentals, basic Kubernetes pods/services, and cloud networking.
+- [2 Years Experience (Junior–Mid)](https://practice.atrivedi.online/experience/2): 977 Q&As — Production CI/CD with OIDC, Terraform remote state & refactoring, Distroless images, Gateway API, and OTel basics.
+- [3 Years Experience (Mid-Level)](https://practice.atrivedi.online/experience/3): 434 Q&As — Karpenter/KEDA autoscaling, graceful zero-downtime rollouts, Cilium eBPF, OpenTofu encryption, and Kyverno policies.
+- [4 Years Experience (Mid–Senior)](https://practice.atrivedi.online/experience/4): 179 Q&As — Crossplane IDPs, etcd compaction & PDBs, multi-account AWS guardrails, SBOM/Cosign supply chain, and GPU sharing.
+- [5+ Years Experience (Senior / Staff)](https://practice.atrivedi.online/experience/5): 76 Q&As — Fleet-wide K8s upgrades, multi-region cell failover, SPIFFE Zero-Trust, SLSA L3, FinOps unit economics, and SRE leadership.
+
+## Key Routes
+- [Overview Hub](https://practice.atrivedi.online/)
+- [Mock Interview Simulator](https://practice.atrivedi.online/mock)
+- [Saved & Weak Spots Queue](https://practice.atrivedi.online/saved)

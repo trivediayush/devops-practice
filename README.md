@@ -1,51 +1,82 @@
-# DevOps Interview Handbook
+# DevOps Practice v2.0.0
 
-Static website, no build step, no database, no server code.
-Works on mobile and desktop, supports dark mode, works offline after first visit.
+**[Live App (`practice.atrivedi.online`)](https://practice.atrivedi.online/)** · **[DevOps Cheatsheets (`devops.atrivedi.online`)](https://devops.atrivedi.online/)** · **[Built to Orchestrate Visual Course](https://built-to-orchestrate.vercel.app/)**
 
-## Test locally (pick one)
-**Python (easiest):** `cd` into this folder, then `python3 -m http.server 8080` and open http://localhost:8080
-**Node:** `npx serve .` or `npx http-server -p 8080`
-**Windows:** double-click `start-windows.bat`. **Mac/Linux:** `./start.sh`
-**On your phone:** run the server, find your PC's IP (e.g. 192.168.1.20) and open http://192.168.1.20:8080 on the same Wi-Fi.
+A fast, structured **DevOps, Cloud, SRE & AI-Infra interview practice studio** built with React 19, TypeScript, Vite 8, Tailwind CSS 4, Motion, and Wouter — designed for **1-year juniors through 5+ year Senior & Staff engineers**.
 
-Do not open index.html by double-click for the final test; use a server (offline mode needs http).
+---
 
-## Host it
-Upload all files and folders to your web root (keep the structure).
+## Highlights in v2.0.0
 
-**Nginx**
+- **2,200+ Structured Q&As Across 16 Topics** — numbered spoken answers, copyable CLI snippets, SVG architecture diagrams, comparison tables, and likely interviewer follow-ups.
+- **189 Curated 2026 Trend Scenarios** — expanded **AI Infra, MLOps & FinOps** (34 Q&As covering vLLM, SGLang, PagedAttention, Kueue gang scheduling, Kubernetes DRA, KV-cache bottlenecks, Gateway API Inference Extension, FOCUS/OpenCost, MCP/agent sandboxing) and **Senior / Staff 5+ Yrs** (76 Q&As covering cell-based multi-region failover, etcd compaction/scale ceilings, zero-downtime fleet K8s upgrades, Backstage golden paths, and SEV-1 incident command).
+- **Structured Mock Interview Loops & Readiness Scorecards** — run timed **5 Qs Quick Drills**, **10 Qs Full Rounds**, or **Endless Practice** with role presets (`Junior 1–2 Yrs`, `Mid K8s/Cloud 3 Yrs`, `Senior/Staff SRE 4–5+ Yrs`, `Weak Spots Only`, or custom filters), self-grading (`Nailed It`, `Needs Polish`, `Missed`), per-topic breakdown bars, and downloadable PNG/SVG Readiness Score Cards.
+- **Spaced-Repetition Weak Spots Queue** — `dp_weak_spots` persists automatically in `localStorage` alongside `dp_learned` and `dp_saved` (with legacy `done`/`saved` migration) and offers a 1-click **Drill Weak Spots in Mock Mode** action.
+- **Lazy-Loaded Dataset & Real History-API URLs** — lightweight topic metadata renders the homepage immediately while the full Q&A payload loads lazily in an in-memory cached chunk. Clean SEO routes (`/`, `/topic/:slug`, `/experience/:year`, `/mock`, `/saved`) automatically redirect legacy `#/...` hashes and include build-time `robots.txt`, `sitemap.xml`, and `llms.txt` generation.
+
+---
+
+## Topic Coverage (16 Question Banks)
+
+| Topic | Route | Coverage |
+| --- | --- | --- |
+| Linux & OS Triage | `/topic/linux` | 290 Q&As |
+| Ansible, Puppet, Chef & Salt | `/topic/config-management` | 290 Q&As |
+| CI/CD & GitOps Pipelines | `/topic/ci-cd` | 219 Q&As |
+| Kubernetes | `/topic/kubernetes` | 213 Q&As |
+| Azure & GCP Cloud | `/topic/multi-cloud` | 179 Q&As |
+| AWS Cloud | `/topic/aws` | 168 Q&As |
+| Kafka & Elasticsearch (ELK) | `/topic/messaging-search` | 155 Q&As |
+| Terraform & OpenTofu | `/topic/terraform` | 144 Q&As |
+| Docker & Containers | `/topic/docker` | 141 Q&As |
+| Monitoring & Observability | `/topic/monitoring` | 121 Q&As |
+| Networking & eBPF | `/topic/networking` | 59 Q&As |
+| Behavioral & Leadership (STAR) | `/topic/behavioral` | 52 Q&As |
+| Incident Response & SRE | `/topic/incident-response` | 52 Q&As |
+| Platform Engineering & GitOps | `/topic/platform-engineering` | 44 Q&As |
+| DevSecOps & Supply Chain | `/topic/devsecops` | 40 Q&As |
+| **AI Infra, MLOps & FinOps** | `/topic/ai-infra-finops` | **34 Q&As** |
+
+---
+
+## Local Development
+
+```bash
+npm install
+npm run dev        # Start local Vite dev server on http://localhost:3000
+npm run lint       # Type-check with tsc --noEmit
+npm test           # Run unit tests (node:test via tsx)
+npm run build      # Generate catalogMeta.json, robots.txt, sitemap.xml, llms.txt & build dist/
 ```
-server {
-  listen 80; server_name interview.yourdomain.com;
-  root /var/www/devops-handbook; index index.html;
-  location / { try_files $uri $uri/ /index.html; }
-  location ~* \.(css|js|svg)$ { expires 7d; }
-  location = /sw.js { add_header Cache-Control "no-cache"; }
+
+---
+
+## Contributing New Questions (1-PR Template)
+
+Add high-signal, original technical questions to `src/data/questions2026.ts` (never include salary/CTC/HR fluff):
+
+```ts
+{
+  id: 'q2026-ai-35',
+  topicSlug: 'ai-infra-finops',
+  experienceYears: 4, // 1 | 2 | 3 | 4 | 5
+  difficulty: 'Advanced', // 'Beginner' | 'Intermediate' | 'Advanced'
+  is2026Trend: true,
+  kind: 'architecture', // 'scenario' | 'edge-case' | 'architecture' | 'troubleshooting'
+  focusArea: 'Short Concept Label',
+  question: 'Clear, realistic interview prompt?',
+  answer: 'Sentence one. Sentence two. Sentence three.'
 }
 ```
-Then: `sudo certbot --nginx -d interview.yourdomain.com` for HTTPS (needed for "Add to Home Screen" and offline mode).
 
-**Apache:** copy to /var/www/html/ (or a vhost DocumentRoot). No extra config needed.
+Then run `npm test && npm run lint && npm run build` before opening a pull request.
 
-## Update content
-Questions live in `data/data.js` (JSON assigned to `window.DATA`). Add objects to a topic's `qa` array:
-`{"id":999,"cat":"Docker","lvl":"Junior","q":"Question","a":"Answer sentence one. Sentence two."}`
-Each sentence becomes a numbered step. After editing, bump `V` in `sw.js` (e.g. v2) so phones get the new data.
+---
 
+## Ecosystem
 
-## Junior DevOps interview bank (1–2 years)
+- **[DevOps Practice](https://practice.atrivedi.online/)** — Interactive Q&A bank & Mock Interview Studio
+- **[DevOps Cheatsheets](https://devops.atrivedi.online/)** — Command & troubleshooting quick-reference
+- **[Built to Orchestrate](https://built-to-orchestrate.vercel.app/)** — Visual interactive orchestration course
 
-An additional junior-level bank is maintained in `src/data/juniorCompanyQuestions.ts` and loaded by `src/data/catalog.ts`. It adds practical questions across Jenkins/CI/CD, Docker, Kubernetes, Terraform, AWS, Linux, networking, Git, monitoring and project discussion.
-
-Each question can include:
-- `companyTags`: company or anonymous/community attribution from the cited interview report.
-- `sources`: clickable public source label and URL.
-- `experienceYears` and `difficulty`: expected preparation level.
-
-**Source attribution note:** candidate reports are anecdotal and may be incomplete. Company tags mean that a topic/question family was reported in a public interview source; they do not guarantee identical wording, a current hiring rubric, or an official company answer. Answers in this repository are original study explanations written for practice. Anonymous/community questions are explicitly labelled as such.
-
-The uploaded *DevOps Interview Preparation Guide | 5 Years Experience* was also used as a topic-coverage reference. Its fundamentals and operational scenarios are suitable for junior practice, while senior architecture/leadership expectations should be treated as stretch material rather than a 1–2 year baseline.
-
-## Files
-index.html, css/style.css, js/app.js, data/data.js, sw.js, manifest.json, icons/icon.svg
+Licensed under the [MIT License](./LICENSE).

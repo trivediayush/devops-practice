@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Search, Star, X } from 'lucide-react';
 import { BrandEmblem } from './TopicIcon';
 
 export type ActiveSection = 'home' | 'topic' | 'experience' | 'mock' | 'saved';
@@ -7,23 +7,21 @@ export type ActiveSection = 'home' | 'topic' | 'experience' | 'mock' | 'saved';
 interface HeaderProps {
   activeSection: ActiveSection;
   savedCount: number;
-  isDark: boolean;
+  weakSpotCount: number;
   mobileNavOpen: boolean;
   onToggleMobileNav: () => void;
-  onNavigate: (hash: string) => void;
+  onNavigate: (path: string) => void;
   onOpenSearch: () => void;
-  onToggleTheme: () => void;
 }
 
 export function Header({
   activeSection,
   savedCount,
-  isDark,
+  weakSpotCount,
   mobileNavOpen,
   onToggleMobileNav,
   onNavigate,
   onOpenSearch,
-  onToggleTheme,
 }: HeaderProps) {
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -47,15 +45,17 @@ export function Header({
   }, []);
 
   const navLinkClass = (active: boolean) =>
-    `relative py-1 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
+    `relative py-1 text-[13.5px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
       active
-        ? 'text-[var(--brand-1)]'
+        ? 'text-[var(--brand-1)] font-semibold'
         : 'text-[var(--ink-2)] hover:text-[var(--ink-1)]'
     }`;
 
+  const totalQueue = savedCount + weakSpotCount;
+
   return (
     <header className="site-header sticky top-0 z-40 h-14 border-b border-[var(--divider)]">
-      {/* Subtle GPU-composited top reading rail matching devops.atrivedi.online */}
+      {/* GPU-composited top coral reading progress rail */}
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none"
@@ -69,42 +69,42 @@ export function Header({
         />
       </div>
 
-      <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
-        {/* Zone 1: Single-line Brand wordmark */}
-        <div className="flex items-center gap-2.5 shrink-0 min-w-0">
+      <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6">
+        {/* Zone 1: Brand wordmark */}
+        <div className="flex items-center gap-2 shrink-0 min-w-0">
           <button
             type="button"
             onClick={onToggleMobileNav}
             aria-label={mobileNavOpen ? 'Close topics menu' : 'Open topics menu'}
             aria-expanded={mobileNavOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink-1)] hover:bg-[var(--surface-soft)] transition-colors duration-150 shrink-0"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 -ml-2 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink-1)] hover:bg-[var(--surface-soft)] transition-colors duration-150 shrink-0 cursor-pointer"
           >
             {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('#/');
+              onNavigate('/');
             }}
-            className="inline-flex items-center gap-2.5 text-[var(--ink-1)] font-bold text-[15.5px] tracking-tight whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 text-[var(--ink-1)] font-display font-bold text-[16px] tracking-tight whitespace-nowrap shrink-0"
           >
             <BrandEmblem className="w-7 h-7 shrink-0" />
             <span>DevOps Practice</span>
           </a>
         </div>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Zone 2: Clean single-line navigation links + ecosystem links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 shrink-0"
+          className="hidden md:flex items-center gap-4 xl:gap-5 shrink-0"
         >
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('#/');
+              onNavigate('/');
             }}
             aria-current={activeSection === 'home' || activeSection === 'topic' ? 'page' : undefined}
             className={navLinkClass(activeSection === 'home' || activeSection === 'topic')}
@@ -112,10 +112,10 @@ export function Header({
             Topics
           </a>
           <a
-            href="#/experience/1"
+            href="/experience/3"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('#/experience/1');
+              onNavigate('/experience/3');
             }}
             aria-current={activeSection === 'experience' ? 'page' : undefined}
             className={navLinkClass(activeSection === 'experience')}
@@ -123,10 +123,10 @@ export function Header({
             By Experience
           </a>
           <a
-            href="#/mock"
+            href="/mock"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('#/mock');
+              onNavigate('/mock');
             }}
             aria-current={activeSection === 'mock' ? 'page' : undefined}
             className={navLinkClass(activeSection === 'mock')}
@@ -134,55 +134,67 @@ export function Header({
             Mock Interview
           </a>
           <a
-            href="#/saved"
+            href="/saved"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('#/saved');
+              onNavigate('/saved');
             }}
             aria-current={activeSection === 'saved' ? 'page' : undefined}
             className={navLinkClass(activeSection === 'saved')}
           >
             Saved
-            {savedCount > 0 && (
-              <span className="ml-1.5 text-xs font-mono tabular-nums text-[var(--ink-3)]">
+            {totalQueue > 0 && (
+              <span className="ml-1 text-xs font-mono tabular-nums text-[var(--ink-3)]">
                 ({savedCount})
               </span>
             )}
           </a>
+          <span className="hidden xl:inline-block h-4 w-px bg-[var(--divider)]" aria-hidden="true" />
           <a
             href="https://devops.atrivedi.online/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 py-1 text-sm font-medium text-[var(--ink-2)] hover:text-[var(--brand-1)] transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="hidden xl:inline-flex items-center gap-0.5 py-1 text-[13px] font-medium text-[var(--ink-2)] hover:text-[var(--brand-1)] transition-colors duration-150 whitespace-nowrap shrink-0"
           >
             <span>Cheatsheets</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
           </a>
+          <a
+            href="https://built-to-orchestrate.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden xl:inline-flex items-center gap-0.5 py-1 text-[13px] font-medium text-[var(--ink-2)] hover:text-[var(--accent-violet)] transition-colors duration-150 whitespace-nowrap shrink-0"
+          >
+            <span>Visual Course</span>
+            <ArrowUpRight className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
+          </a>
         </nav>
 
-        {/* Zone 3: Primary Search action & Theme Toggle */}
+        {/* Zone 3: Search Q&As + Direct Star on GitHub */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Search all questions"
-            className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[var(--surface-elv)] border border-[var(--divider)] text-sm text-[var(--ink-2)] hover:border-[var(--brand-1)] hover:text-[var(--ink-1)] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-[var(--surface-elv)] border border-[var(--divider)] text-[13px] text-[var(--ink-2)] hover:border-[var(--brand-1)] hover:text-[var(--ink-1)] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Search className="w-4 h-4 text-[var(--ink-3)]" aria-hidden="true" />
+            <Search className="w-3.5 h-3.5 text-[var(--ink-3)]" aria-hidden="true" />
             <span className="hidden sm:inline">Search Q&amp;As</span>
-            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono text-[var(--ink-3)] bg-[var(--surface-soft)] rounded border border-[var(--divider)]">
+            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10.5px] font-mono text-[var(--ink-3)] bg-[var(--surface-soft)] rounded border border-[var(--divider)]">
               /
             </kbd>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--divider)] bg-[var(--surface-elv)] text-[var(--ink-2)] hover:text-[var(--ink-1)] hover:border-[var(--ink-3)] transition-colors duration-150 shrink-0 cursor-pointer"
+          <a
+            href="https://github.com/trivediayush/devops-practice"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Star on GitHub"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[var(--ink-1)] text-white text-[13px] font-semibold hover:bg-[var(--brand-1)] transition-colors duration-150 whitespace-nowrap shrink-0"
           >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+            <Star className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Star on GitHub</span>
+          </a>
         </div>
       </div>
     </header>

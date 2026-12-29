@@ -2,19 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL_QUESTIONS, TOPICS, getFollowUpsForQuestion } from '../data/catalog';
 import {
+  applyMockGradeToProgress,
   computeExperienceCounts,
+  computeMockScoreSummary,
   computeProgress,
+  filterByRolePreset,
   filterQuestions,
+  filterWeakSpotQuestions,
   formatTimer,
   pickMockQuestion,
+  pickNextLoopQuestion,
   searchQuestions,
   splitAnswerSteps,
   tokenizeRichText,
 } from './qaEngine';
 
-test('catalog contains 2,000+ questions across 16 topics, diagrams, and all 5 experience years (1-5+)', () => {
+test('catalog contains 2,150+ questions across 16 topics, diagrams, and all 5 experience years (1-5+)', () => {
   assert.equal(TOPICS.length, 16);
-  assert.ok(ALL_QUESTIONS.length >= 2000, `Expected >=2000 questions, got ${ALL_QUESTIONS.length}`);
+  assert.ok(ALL_QUESTIONS.length >= 2150, `Expected >=2150 questions, got ${ALL_QUESTIONS.length}`);
 
   const topicSlugs = new Set(TOPICS.map((t) => t.slug));
   const ids = new Set<string>();
@@ -32,9 +37,13 @@ test('catalog contains 2,000+ questions across 16 topics, diagrams, and all 5 ex
   for (const yr of [1, 2, 3, 4, 5] as const) {
     assert.ok(counts[yr] >= 15, `Expected >=15 questions for ${yr} Yr track, got ${counts[yr]}`);
   }
+  assert.ok(counts[5] >= 75, `Expected >=75 Senior/Staff 5+ Yr questions, got ${counts[5]}`);
+
+  const aiCount = ALL_QUESTIONS.filter((q) => q.topicSlug === 'ai-infra-finops').length;
+  assert.ok(aiCount >= 30, `Expected >=30 AI Infra/FinOps questions, got ${aiCount}`);
 
   const trendCount = ALL_QUESTIONS.filter((q) => q.is2026Trend).length;
-  assert.ok(trendCount >= 60, `Expected >=60 2026-trend questions, got ${trendCount}`);
+  assert.ok(trendCount >= 150, `Expected >=150 2026-trend questions, got ${trendCount}`);
 });
 
 test('catalog strictly excludes career prep, 6LPA, CTC, and salary negotiation content', () => {
@@ -101,7 +110,7 @@ test('filterQuestions filters by experience year, difficulty, 2026 trend, unlear
     },
     learned
   );
-  assert.ok(exp5.length >= 2);
+  assert.ok(exp5.length >= 4);
   assert.ok(exp5.every((q) => q.experienceYears === 5 && q.topicSlug === 'kubernetes'));
 });
 
@@ -128,4 +137,66 @@ test('computeProgress, pickMockQuestion, follow-ups, and formatTimer behave dete
 
   assert.equal(formatTimer(0), '0:00');
   assert.equal(formatTimer(75), '1:15');
+});
+
+test('mock session scoring, topic breakdown, and readiness verdicts calculate accurately', () => {
+  const summary = computeMockScoreSummary([
+    { questionId: 'a', topicSlug: 'kubernetes', question: 'Q1', grade: 'nailed', seconds: 40 },
+    { questionId: 'b', topicSlug: 'kubernetes', question: 'Q2', grade: 'polish', seconds: 60 },
+    { questionId: 'c', topicSlug: 'ai-infra-finops', question: 'Q3', grade: 'missed', seconds: 80 },
+    { questionId: 'd', topicSlug: 'terraform', question: 'Q4', grade: 'nailed', seconds: 20 },
+  ]);
+
+  assert.equal(summary.total, 4);
+  assert.equal(summary.nailed, 2);
+  assert.equal(summary.polish, 1);
+  assert.equal(summary.missed, 1);
+  assert.equal(summary.weightedScore, 2.5);
+  assert.equal(summary.scorePercent, 63);
+  assert.equal(summary.averageSeconds, 50);
+  assert.equal(summary.verdict, 'Almost There');
+  assert.deepEqual(summary.missedIds, ['b', 'c']);
+  // Weakest topic sorted first
+  assert.equal(summary.topicBreakdown[0].topicSlug, 'ai-infra-finops');
+  assert.equal(summary.topicBreakdown[0].scorePercent, 0);
+
+  const perfect = computeMockScoreSummary([
+    { questionId: 'x', topicSlug: 'kubernetes', question: 'QX', grade: 'nailed', seconds: 30 },
+  ]);
+  assert.equal(perfect.verdict, 'Staff-Bar Ready');
+});
+
+test('applyMockGradeToProgress and weak-spot/role-preset filters update state cleanly', () => {
+  const base = {
+    learnedIds: new Set<string>(['q1']),
+    weakSpotIds: new Set<string>(['q2']),
+    savedIds: new Set<string>(),
+  };
+
+  const afterNailed = applyMockGradeToProgress('nailed', 'q2', base);
+  assert.equal(afterNailed.learnedIds.has('q2'), true);
+  assert.equal(afterNailed.weakSpotIds.has('q2'), false);
+
+  const afterPolish = applyMockGradeToProgress('polish', 'q3', base);
+  assert.equal(afterPolish.weakSpotIds.has('q3'), true);
+  assert.equal(afterPolish.savedIds.has('q3'), false);
+
+  const afterMissed = applyMockGradeToProgress('missed', 'q1', base);
+  assert.equal(afterMissed.learnedIds.has('q1'), false);
+  assert.equal(afterMissed.weakSpotIds.has('q1'), true);
+  assert.equal(afterMissed.savedIds.has('q1'), true);
+
+  const seniorPool = filterByRolePreset(ALL_QUESTIONS, 'senior-sre-4-5', new Set());
+  assert.ok(seniorPool.length >= 200);
+  assert.ok(seniorPool.every((q) => q.experienceYears === 4 || q.experienceYears === 5));
+
+  const weakIds = new Set([ALL_QUESTIONS[0].id, ALL_QUESTIONS[5].id]);
+  const weakList = filterWeakSpotQuestions(ALL_QUESTIONS, weakIds);
+  assert.equal(weakList.length, 2);
+
+  const weakPreset = filterByRolePreset(ALL_QUESTIONS, 'weak-spots', weakIds);
+  assert.equal(weakPreset.length, 2);
+
+  const nextUnseen = pickNextLoopQuestion(ALL_QUESTIONS.slice(0, 3), new Set([ALL_QUESTIONS[0].id]), () => 0);
+  assert.equal(nextUnseen?.id, ALL_QUESTIONS[1].id);
 });

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, Search, X } from 'lucide-react';
-import { ALL_QUESTIONS, TOPICS } from '../data/catalog';
+import { TOPIC_NAME_MAP, TOTAL_QUESTIONS } from '../data/metadata';
+import { useCatalog } from '../data/loader';
 import { searchQuestions } from '../utils/qaEngine';
 import type { QuestionItem } from '../types/qa';
 
@@ -10,19 +11,29 @@ interface SearchModalProps {
   onSelectQuestion: (item: QuestionItem) => void;
 }
 
-const SUGGESTIONS = ['Karpenter', 'Gateway API', 'Cilium eBPF', 'Crossplane', 'Cosign', 'OOMKilled', 'ndots:5', 'OpenTelemetry'];
+const SUGGESTIONS = [
+  'vLLM',
+  'Kueue',
+  'Karpenter',
+  'Gateway API',
+  'Cilium eBPF',
+  'Crossplane',
+  'DRA',
+  'OpenCost',
+  'Cosign',
+  'OOMKilled',
+];
 
 export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { catalog, loading, error, retry } = useCatalog(open);
 
-  const topicNameMap = useMemo(() => new Map(TOPICS.map((t) => [t.slug, t.shortName])), []);
-
-  const results = useMemo(
-    () => searchQuestions(ALL_QUESTIONS, query, topicNameMap, 24),
-    [query, topicNameMap]
-  );
+  const results = useMemo(() => {
+    if (!catalog) return [];
+    return searchQuestions(catalog.ALL_QUESTIONS, query, TOPIC_NAME_MAP, 24);
+  }, [catalog, query]);
 
   useEffect(() => {
     if (open) {
@@ -57,7 +68,7 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/55"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/45"
       role="dialog"
       aria-modal="true"
       aria-label="Search interview questions"
@@ -67,7 +78,6 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
       onKeyDown={handleKeyDown}
     >
       <div className="w-full max-w-2xl rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] shadow-2xl overflow-hidden flex flex-col max-h-[76vh]">
-        {/* Search Input */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--divider)]">
           <Search className="w-4 h-4 text-[var(--ink-3)] shrink-0" aria-hidden="true" />
           <input
@@ -75,7 +85,7 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 490+ DevOps Q&As (e.g. Karpenter, OOMKilled, state lock, Cosign)..."
+            placeholder={`Search ${TOTAL_QUESTIONS.toLocaleString()} DevOps Q&As (e.g. vLLM, Karpenter, DRA, Cosign)...`}
             aria-label="Search all questions"
             className="flex-1 min-w-0 bg-transparent text-[15px] text-[var(--ink-1)] placeholder:text-[var(--ink-3)] focus:outline-none"
           />
@@ -89,7 +99,6 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
           </button>
         </div>
 
-        {/* Results or Quick Suggestions */}
         <div className="overflow-y-auto p-2 flex-1">
           {!query.trim() ? (
             <div className="p-3">
@@ -109,6 +118,21 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
                 ))}
               </div>
             </div>
+          ) : error ? (
+            <div className="py-10 text-center text-sm text-[var(--ink-2)] space-y-2">
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={retry}
+                className="px-3.5 py-1.5 rounded-lg bg-[var(--brand-1)] text-white text-xs font-semibold hover:bg-[var(--brand-2)] cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : loading || !catalog ? (
+            <div className="py-12 text-center text-sm text-[var(--ink-3)]">
+              Loading full question bank…
+            </div>
           ) : results.length === 0 ? (
             <div className="py-12 text-center text-sm text-[var(--ink-3)]">
               No matching questions for &ldquo;{query}&rdquo;. Try another keyword.
@@ -117,7 +141,12 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
             <ul role="listbox" aria-label="Search results" className="space-y-1">
               {results.map((item, idx) => {
                 const isSelected = idx === activeIndex;
-                const yr = item.experienceYears === 5 ? '5+ Yrs' : item.experienceYears === 1 ? '1 Yr' : `${item.experienceYears} Yrs`;
+                const yr =
+                  item.experienceYears === 5
+                    ? '5+ Yrs'
+                    : item.experienceYears === 1
+                      ? '1 Yr'
+                      : `${item.experienceYears} Yrs`;
                 return (
                   <li key={item.id} role="option" aria-selected={isSelected}>
                     <button
@@ -138,7 +167,7 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
                           {item.question}
                         </p>
                         <div className="mt-1 flex items-center gap-1.5 text-xs text-[var(--ink-3)]">
-                          <span>{topicNameMap.get(item.topicSlug) ?? item.topicSlug}</span>
+                          <span>{TOPIC_NAME_MAP.get(item.topicSlug) ?? item.topicSlug}</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono tabular-nums">{yr}</span>
                           <span aria-hidden="true">·</span>
@@ -146,13 +175,18 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
                           {item.is2026Trend && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="text-[var(--brand-1)] font-medium">2026 Trend</span>
+                              <span className="text-[var(--accent-violet)] font-medium">
+                                2026 Trend
+                              </span>
                             </>
                           )}
                         </div>
                       </div>
                       {isSelected && (
-                        <CornerDownLeft className="w-4 h-4 mt-1 shrink-0 text-[var(--brand-1)]" aria-hidden="true" />
+                        <CornerDownLeft
+                          className="w-4 h-4 mt-1 shrink-0 text-[var(--brand-1)]"
+                          aria-hidden="true"
+                        />
                       )}
                     </button>
                   </li>
@@ -162,10 +196,11 @@ export function SearchModal({ open, onClose, onSelectQuestion }: SearchModalProp
           )}
         </div>
 
-        {/* Footer hint */}
         <div className="px-4 py-2.5 border-t border-[var(--divider)] bg-[var(--surface-alt)] flex items-center justify-between text-xs text-[var(--ink-3)]">
           <span>Use ↑↓ arrows and Enter to jump directly to a Q&amp;A</span>
-          <span className="font-mono tabular-nums">{results.length > 0 ? `${results.length} shown` : `${ALL_QUESTIONS.length} total`}</span>
+          <span className="font-mono tabular-nums">
+            {results.length > 0 ? `${results.length} shown` : `${TOTAL_QUESTIONS} total`}
+          </span>
         </div>
       </div>
     </div>

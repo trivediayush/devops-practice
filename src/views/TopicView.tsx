@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { getQuestionsForTopic, getTopicBySlug } from '../data/catalog';
-import { computeProgress, filterQuestions } from '../utils/qaEngine';
+import { getTopicSummary, countLearnedInIds } from '../data/metadata';
+import { useCatalog } from '../data/loader';
+import { filterQuestions } from '../utils/qaEngine';
 import { FilterBar } from '../components/FilterBar';
 import { QuestionCard } from '../components/QuestionCard';
 import { TopicIcon } from '../components/TopicIcon';
+import { LoadErrorCard, QuestionListSkeleton } from '../components/LoadingSkeleton';
 import type { QuestionFilterState } from '../types/qa';
 
 interface TopicViewProps {
@@ -12,9 +14,11 @@ interface TopicViewProps {
   focusQuestionId: string | null;
   learnedIds: ReadonlySet<string>;
   savedIds: ReadonlySet<string>;
+  weakSpotIds: ReadonlySet<string>;
   onToggleLearned: (id: string) => void;
   onToggleSaved: (id: string) => void;
-  onNavigate: (hash: string) => void;
+  onRemoveWeakSpot: (id: string) => void;
+  onNavigate: (path: string) => void;
   onNotify: (msg: string) => void;
   onConsumedFocus: () => void;
 }
@@ -35,20 +39,26 @@ export function TopicView({
   focusQuestionId,
   learnedIds,
   savedIds,
+  weakSpotIds,
   onToggleLearned,
   onToggleSaved,
+  onRemoveWeakSpot,
   onNavigate,
   onNotify,
   onConsumedFocus,
 }: TopicViewProps) {
-  const topic = useMemo(() => getTopicBySlug(slug), [slug]);
-  const allTopicQuestions = useMemo(() => getQuestionsForTopic(slug), [slug]);
+  const topic = useMemo(() => getTopicSummary(slug), [slug]);
+  const { catalog, loading, error, retry } = useCatalog(true);
+
+  const allTopicQuestions = useMemo(
+    () => (catalog ? catalog.getQuestionsForTopic(slug) : []),
+    [catalog, slug]
+  );
 
   const [filters, setFilters] = useState<QuestionFilterState>(DEFAULT_FILTERS);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
 
-  // Reset filters and pagination when switching topics
   useEffect(() => {
     setFilters(DEFAULT_FILTERS);
     setExpandedIds(new Set());
@@ -60,9 +70,8 @@ export function TopicView({
     [allTopicQuestions, filters, learnedIds]
   );
 
-  // Ensure deep-linked question from search is visible, expanded, and scrolled into view
   useEffect(() => {
-    if (!focusQuestionId) return;
+    if (!focusQuestionId || !catalog) return;
     const idx = allTopicQuestions.findIndex((q) => q.id === focusQuestionId);
     if (idx === -1) return;
 
@@ -83,19 +92,19 @@ export function TopicView({
       }
       onConsumedFocus();
     });
-  }, [focusQuestionId, allTopicQuestions, visibleLimit, onConsumedFocus]);
+  }, [focusQuestionId, catalog, allTopicQuestions, visibleLimit, onConsumedFocus]);
 
   if (!topic) {
     return (
       <div className="rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] p-10 text-center">
-        <h1 className="text-xl font-bold text-[var(--ink-1)]">Topic not found</h1>
+        <h1 className="font-display text-xl font-bold text-[var(--ink-1)]">Topic not found</h1>
         <p className="text-sm text-[var(--ink-2)] mt-2">
-          Choose one of the DevOps and behavioral interview topics from the overview.
+          Choose one of the 16 DevOps, Cloud, SRE, and AI-Infra topics from the overview.
         </p>
         <button
           type="button"
-          onClick={() => onNavigate('#/')}
-          className="mt-5 h-10 px-4 rounded-lg bg-[var(--brand-1)] text-[var(--brand-ink)] text-sm font-semibold cursor-pointer"
+          onClick={() => onNavigate('/')}
+          className="mt-5 h-10 px-4 rounded-lg bg-[var(--brand-1)] text-white text-sm font-semibold cursor-pointer"
         >
           Back to Overview
         </button>
@@ -103,7 +112,7 @@ export function TopicView({
     );
   }
 
-  const progress = computeProgress(allTopicQuestions, learnedIds);
+  const progress = countLearnedInIds(topic.questionIds, learnedIds);
   const visibleItems = filtered.slice(0, visibleLimit);
   const allVisibleExpanded =
     visibleItems.length > 0 && visibleItems.every((q) => expandedIds.has(q.id));
@@ -127,11 +136,10 @@ export function TopicView({
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[var(--ink-3)]">
         <button
           type="button"
-          onClick={() => onNavigate('#/')}
+          onClick={() => onNavigate('/')}
           className="hover:text-[var(--brand-1)] transition-colors cursor-pointer"
         >
           Topics
@@ -140,19 +148,21 @@ export function TopicView({
         <span className="text-[var(--ink-1)] font-medium">{topic.name}</span>
       </nav>
 
-      {/* Topic Header */}
       <header className="space-y-3">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] inline-flex items-center justify-center text-[var(--brand-1)] shrink-0 mt-0.5">
+          <div
+            className="w-11 h-11 rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] inline-flex items-center justify-center shrink-0 mt-0.5"
+            style={{ color: topic.accent }}
+          >
             <TopicIcon name={topic.icon} className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ink-1)]">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ink-1)]">
                 {topic.name}
               </h1>
               {topic.isNew2026 && (
-                <span className="text-xs font-semibold text-[var(--brand-1)]">
+                <span className="text-xs font-semibold text-[var(--accent-violet)]">
                   2026 Track
                 </span>
               )}
@@ -166,8 +176,11 @@ export function TopicView({
         <div className="flex flex-wrap items-center gap-4 pt-1">
           <div className="flex-1 min-w-[200px] max-w-sm h-1.5 rounded-full bg-[var(--divider)] overflow-hidden">
             <div
-              className="h-full bg-[var(--brand-1)] transition-all duration-300"
-              style={{ width: `${progress.percent}%` }}
+              className="h-full transition-all duration-300"
+              style={{
+                width: `${progress.percent}%`,
+                backgroundColor: progress.percent === 100 ? 'var(--accent-emerald)' : topic.accent,
+              }}
             />
           </div>
           <span className="text-xs font-mono tabular-nums text-[var(--ink-2)]">
@@ -176,11 +189,10 @@ export function TopicView({
         </div>
       </header>
 
-      {/* Filter Bar */}
       <FilterBar
         filters={filters}
-        totalCount={allTopicQuestions.length}
-        filteredCount={filtered.length}
+        totalCount={topic.count}
+        filteredCount={catalog ? filtered.length : topic.count}
         allExpanded={allVisibleExpanded}
         showExperienceButtons={true}
         onChange={(patch) => {
@@ -194,8 +206,11 @@ export function TopicView({
         onToggleExpandAll={handleToggleExpandAll}
       />
 
-      {/* Questions List */}
-      {visibleItems.length === 0 ? (
+      {error ? (
+        <LoadErrorCard message={error} onRetry={retry} />
+      ) : loading || !catalog ? (
+        <QuestionListSkeleton rows={6} label={`Loading ${topic.name} questions…`} />
+      ) : visibleItems.length === 0 ? (
         <div className="rounded-xl bg-[var(--surface-elv)] border border-[var(--divider)] py-14 px-6 text-center">
           <p className="text-base font-semibold text-[var(--ink-1)]">
             No questions match your current filters
@@ -206,7 +221,7 @@ export function TopicView({
           <button
             type="button"
             onClick={() => setFilters(DEFAULT_FILTERS)}
-            className="mt-4 h-9 px-4 rounded-lg bg-[var(--brand-1)] text-[var(--brand-ink)] text-xs font-semibold hover:bg-[var(--brand-2)] transition-colors cursor-pointer"
+            className="mt-4 h-9 px-4 rounded-lg bg-[var(--brand-1)] text-white text-xs font-semibold hover:bg-[var(--brand-2)] transition-colors cursor-pointer"
           >
             Reset filters
           </button>
@@ -221,9 +236,12 @@ export function TopicView({
               isExpanded={expandedIds.has(item.id)}
               isLearned={learnedIds.has(item.id)}
               isSaved={savedIds.has(item.id)}
+              isWeakSpot={weakSpotIds.has(item.id)}
+              followUps={catalog.getFollowUpsForQuestion(item)}
               onToggleExpand={handleToggleExpand}
               onToggleLearned={onToggleLearned}
               onToggleSaved={onToggleSaved}
+              onRemoveWeakSpot={onRemoveWeakSpot}
               onNotify={onNotify}
             />
           ))}

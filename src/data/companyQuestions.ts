@@ -7,7 +7,7 @@ export const EXPANDED_REPO_TOPICS: TopicDefinition[] = [
     shortName: 'Behavioral (STAR)',
     blurb: 'Structured STAR-method behavioral interview Q&As covering conflict resolution, ownership, failure recovery, leadership, and team collaboration.',
     icon: 'behavioral',
-    accent: '#2558d9',
+    accent: '#059669',
     isNew2026: false,
     followUps: [
       {
@@ -33,7 +33,7 @@ export const EXPANDED_REPO_TOPICS: TopicDefinition[] = [
     shortName: 'Azure & GCP',
     blurb: 'Multi-cloud interview bank covering Microsoft Azure (AKS, Key Vault, Pipelines, VNets, Entra ID) and Google Cloud (GKE, IAM, Cloud Run, VPC, BigQuery).',
     icon: 'multi-cloud',
-    accent: '#0284c7',
+    accent: '#6D28D9',
     isNew2026: false,
     followUps: [
       {
@@ -54,7 +54,7 @@ export const EXPANDED_REPO_TOPICS: TopicDefinition[] = [
     shortName: 'Config Mgmt',
     blurb: 'Configuration management and fleet automation Q&As covering Ansible playbooks & Vault, Puppet manifests, Chef cookbooks, and SaltStack orchestration.',
     icon: 'config-mgmt',
-    accent: '#7c3aed',
+    accent: '#D91E75',
     isNew2026: false,
     followUps: [
       {
@@ -75,7 +75,7 @@ export const EXPANDED_REPO_TOPICS: TopicDefinition[] = [
     shortName: 'Kafka & ELK',
     blurb: 'Distributed streaming and centralized search/logging Q&As covering Apache Kafka brokers, partitions, consumer groups, KRaft, Elasticsearch shards, and ELK pipelines.',
     icon: 'messaging',
-    accent: '#c2410c',
+    accent: '#F95738',
     isNew2026: false,
     followUps: [
       {

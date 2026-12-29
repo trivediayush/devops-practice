@@ -28,24 +28,24 @@ interface LegacyDataset {
 const parsedLegacy = legacyData as unknown as LegacyDataset;
 const importedRepoQuestions = reposData as unknown as QuestionItem[];
 
-// Cohesive architectural accent palette (zero green, aligned with devops.atrivedi.online stone + cobalt palette)
+// Cohesive Vibrant Studio accent palette (zero blue, zero gold, zero brown)
 const LEGACY_TOPIC_VISUALS: Record<string, { icon: TopicIconName; shortName: string; accent: string }> = {
-  kubernetes: { icon: 'kubernetes', shortName: 'Kubernetes', accent: '#2558d9' },
-  docker: { icon: 'docker', shortName: 'Docker', accent: '#0284c7' },
-  'ci-cd': { icon: 'cicd', shortName: 'CI/CD', accent: '#4f46e5' },
-  terraform: { icon: 'terraform', shortName: 'Terraform', accent: '#7c3aed' },
-  aws: { icon: 'aws', shortName: 'AWS', accent: '#b45309' },
-  linux: { icon: 'linux', shortName: 'Linux', accent: '#475569' },
-  networking: { icon: 'networking', shortName: 'Networking', accent: '#0891b2' },
-  monitoring: { icon: 'monitoring', shortName: 'Monitoring', accent: '#c2410c' },
-  'incident-response': { icon: 'incident', shortName: 'Incident & SRE', accent: '#be123c' },
+  kubernetes: { icon: 'kubernetes', shortName: 'Kubernetes', accent: '#6D28D9' },
+  docker: { icon: 'docker', shortName: 'Docker', accent: '#F95738' },
+  'ci-cd': { icon: 'cicd', shortName: 'CI/CD', accent: '#059669' },
+  terraform: { icon: 'terraform', shortName: 'Terraform', accent: '#6D28D9' },
+  aws: { icon: 'aws', shortName: 'AWS', accent: '#F95738' },
+  linux: { icon: 'linux', shortName: 'Linux', accent: '#111116' },
+  networking: { icon: 'networking', shortName: 'Networking', accent: '#D91E75' },
+  monitoring: { icon: 'monitoring', shortName: 'Monitoring', accent: '#059669' },
+  'incident-response': { icon: 'incident', shortName: 'Incident & SRE', accent: '#E11D48' },
 };
 
 const legacyTopics: TopicDefinition[] = parsedLegacy.topics.map((t) => {
   const vis = LEGACY_TOPIC_VISUALS[t.slug] ?? {
     icon: 'kubernetes' as TopicIconName,
     shortName: t.name,
-    accent: '#2558d9',
+    accent: '#F95738',
   };
   return {
     slug: t.slug,

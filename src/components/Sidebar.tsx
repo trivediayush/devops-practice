@@ -5,10 +5,10 @@ import {
   GraduationCap,
   Home,
   Mic,
+  Star,
   X,
 } from 'lucide-react';
-import { TOPICS, getQuestionsForTopic } from '../data/catalog';
-import { computeProgress } from '../utils/qaEngine';
+import { TOPIC_SUMMARIES, countLearnedInIds } from '../data/metadata';
 import { TopicIcon } from './TopicIcon';
 import type { ActiveSection } from './Header';
 
@@ -17,9 +17,10 @@ interface SidebarProps {
   activeTopicSlug: string | null;
   learnedIds: ReadonlySet<string>;
   savedCount: number;
+  weakSpotCount: number;
   mobileOpen: boolean;
   onCloseMobile: () => void;
-  onNavigate: (hash: string) => void;
+  onNavigate: (path: string) => void;
 }
 
 export function Sidebar({
@@ -27,12 +28,13 @@ export function Sidebar({
   activeTopicSlug,
   learnedIds,
   savedCount,
+  weakSpotCount,
   mobileOpen,
   onCloseMobile,
   onNavigate,
 }: SidebarProps) {
-  const handleLink = (hash: string) => {
-    onNavigate(hash);
+  const handleLink = (path: string) => {
+    onNavigate(path);
     onCloseMobile();
   };
 
@@ -44,7 +46,7 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation menu"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[var(--ink-2)] hover:bg-[var(--surface-soft)]"
+          className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[var(--ink-2)] hover:bg-[var(--surface-soft)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -59,54 +61,51 @@ export function Sidebar({
           <div className="space-y-0.5">
             <SidebarNavButton
               active={activeSection === 'home'}
-              onClick={() => handleLink('#/')}
+              onClick={() => handleLink('/')}
               icon={<Home className="w-4 h-4" aria-hidden="true" />}
               label="Overview"
             />
             <SidebarNavButton
               active={activeSection === 'experience'}
-              onClick={() => handleLink('#/experience/1')}
+              onClick={() => handleLink('/experience/3')}
               icon={<GraduationCap className="w-4 h-4" aria-hidden="true" />}
               label="By Experience (1–5+ Yrs)"
             />
             <SidebarNavButton
               active={activeSection === 'mock'}
-              onClick={() => handleLink('#/mock')}
+              onClick={() => handleLink('/mock')}
               icon={<Mic className="w-4 h-4" aria-hidden="true" />}
               label="Mock Interview"
             />
             <SidebarNavButton
               active={activeSection === 'saved'}
-              onClick={() => handleLink('#/saved')}
+              onClick={() => handleLink('/saved')}
               icon={<Bookmark className="w-4 h-4" aria-hidden="true" />}
-              label="Saved Q&As"
-              meta={String(savedCount)}
+              label="Saved & Weak Spots"
+              meta={weakSpotCount > 0 ? `${savedCount}/${weakSpotCount}` : String(savedCount)}
             />
           </div>
         </div>
 
-        {/* All 12 Topics */}
+        {/* All 16 Topics (rendered synchronously from lightweight catalogMeta.json) */}
         <div>
           <div className="px-2.5 mb-1.5 flex items-center justify-between">
-            <p className="text-xs font-semibold text-[var(--ink-3)]">
-              Topics
-            </p>
+            <p className="text-xs font-semibold text-[var(--ink-3)]">Topics</p>
             <span className="text-xs font-mono tabular-nums text-[var(--ink-3)]">
-              {TOPICS.length}
+              {TOPIC_SUMMARIES.length}
             </span>
           </div>
 
           <div className="space-y-0.5">
-            {TOPICS.map((topic) => {
-              const qs = getQuestionsForTopic(topic.slug);
-              const prog = computeProgress(qs, learnedIds);
+            {TOPIC_SUMMARIES.map((topic) => {
+              const prog = countLearnedInIds(topic.questionIds, learnedIds);
               const isActive = activeSection === 'topic' && activeTopicSlug === topic.slug;
 
               return (
                 <button
                   key={topic.slug}
                   type="button"
-                  onClick={() => handleLink(`#/t/${topic.slug}`)}
+                  onClick={() => handleLink(`/topic/${topic.slug}`)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`w-full text-left px-2.5 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer group ${
                     isActive
@@ -116,9 +115,8 @@ export function Sidebar({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`shrink-0 ${
-                        isActive ? 'text-[var(--brand-1)]' : 'text-[var(--ink-3)] group-hover:text-[var(--ink-1)]'
-                      }`}
+                      className="shrink-0"
+                      style={{ color: isActive ? 'var(--brand-1)' : topic.accent }}
                     >
                       <TopicIcon name={topic.icon} className="w-4 h-4" />
                     </span>
@@ -129,8 +127,11 @@ export function Sidebar({
                   </div>
                   <div className="mt-1 h-[2px] w-full rounded-full bg-[var(--divider)] overflow-hidden">
                     <div
-                      className="h-full bg-[var(--brand-1)] transition-all duration-300"
-                      style={{ width: `${prog.percent}%` }}
+                      className="h-full transition-all duration-300"
+                      style={{
+                        width: `${prog.percent}%`,
+                        backgroundColor: prog.percent === 100 ? 'var(--accent-emerald)' : 'var(--brand-1)',
+                      }}
                     />
                   </div>
                 </button>
@@ -140,17 +141,29 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Parent platform reference */}
-      <div className="p-3 border-t border-[var(--divider)]">
+      {/* Ecosystem Links */}
+      <div className="p-3 border-t border-[var(--divider)] space-y-1.5">
         <a
           href="https://devops.atrivedi.online/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-[var(--surface-elv)] border border-[var(--divider)] text-xs font-medium text-[var(--ink-2)] hover:border-[var(--brand-1)] hover:text-[var(--brand-1)] transition-colors duration-150"
+          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--surface-elv)] border border-[var(--divider)] text-xs font-medium text-[var(--ink-2)] hover:border-[var(--brand-1)] hover:text-[var(--brand-1)] transition-colors duration-150"
         >
           <span className="inline-flex items-center gap-2 truncate">
             <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">devops.atrivedi.online</span>
+            <span className="truncate">DevOps Cheatsheets</span>
+          </span>
+          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        </a>
+        <a
+          href="https://built-to-orchestrate.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--surface-elv)] border border-[var(--divider)] text-xs font-medium text-[var(--ink-2)] hover:border-[var(--accent-violet)] hover:text-[var(--accent-violet)] transition-colors duration-150"
+        >
+          <span className="inline-flex items-center gap-2 truncate">
+            <Star className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Visual Course</span>
           </span>
           <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         </a>
@@ -160,7 +173,6 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop sticky rail */}
       <aside
         aria-label="Topics and study modes"
         className="hidden lg:block w-[268px] shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] bg-[var(--surface-alt)] border-r border-[var(--divider)]"
@@ -168,7 +180,6 @@ export function Sidebar({
         {navContent}
       </aside>
 
-      {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden flex"
@@ -177,7 +188,7 @@ export function Sidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-black/50 transition-opacity"
+            className="fixed inset-0 bg-black/40 transition-opacity"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
